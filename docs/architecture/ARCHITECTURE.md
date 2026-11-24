@@ -33,7 +33,7 @@
 ## 2. Context / container diagram
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Home["Home Wi-Fi (untrusted LAN: other devices, guests)"]
     Phone["iPhone browser"]
     subgraph Laptop["Owner laptop (trusted)"]
@@ -51,7 +51,7 @@ flowchart LR
   Web -- "authorized stream only" --> Media
   DB -. "nightly copy" .-> Backup
   Media -. "nightly copy" .-> Backup
-  Worker == "LEAVES SYSTEM: approved facts +<br/>resized image, GPS stripped" ==> Claude["Anthropic API<br/>(Claude Haiku 5.5)"]
+  Worker == "LEAVES SYSTEM:<br/>approved facts + resized image,<br/>GPS stripped" ==> Claude["Anthropic API<br/>(Claude Haiku 5.5)"]
 ```
 
 Trust boundaries:
