@@ -1,6 +1,6 @@
 # Learning log
 
-Newest first. Each phase gets the date, what was built, quiz result, the hands-on fix, and one thing that clicked.
+Newest first. Each phase gets the date, what was built, quiz result, the hands-on fix, and one thing that clicked. Full quiz questions and answers are in [QUIZ-ANSWERS.md](QUIZ-ANSWERS.md).
 
 ## 2026-11-24 — Milestone 2: Walking skeleton
 - **Built:** owner login, sessions in PostgreSQL, protected home page, health/me routes, Vitest + Playwright + CI. Verified on the iPhone over home Wi-Fi.

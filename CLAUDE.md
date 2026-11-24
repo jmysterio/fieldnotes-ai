@@ -17,7 +17,7 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 - The owner is new to backend, so explain server, DB and security concepts in plain words as they come up.
 - **End of every phase:**
   1. A short visual explainer of the phase's main concept (inline diagram).
-  2. A 4–6 question quiz. Check the answers and correct gently.
+  2. A 4–6 question quiz. When grading, show each question, the owner's answer and Claude's answer together, one group per question. Correct gently. Record all of it word for word in `docs/learning/QUIZ-ANSWERS.md` and update its "Weak spots" list (future training material).
   3. **One easy hands-on fix** for the owner on its own branch (text, a validation message, a test value). Claude runs tests and verifies before merge.
 - **Never hand the owner a change that can break the app, and never leave main broken.** Failure demos only happen inside tests or a throwaway branch.
 - Update `docs/learning/STATUS.md` and `LEARNING-LOG.md` at the end of each phase. Never claim tests, CI, backup, restore or deploy succeeded without evidence.
