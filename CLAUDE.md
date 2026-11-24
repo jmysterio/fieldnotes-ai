@@ -1,0 +1,33 @@
+# XR Fieldbook — instructions for Claude
+
+Personal trip, photo and story journal for motorcycle exploration in Northeast Ohio. One owner. Runs on the owner's Windows laptop, used from an iPhone on home Wi-Fi. Repo slug `fieldnotes-ai` (product name not cleared yet).
+
+**Read first, every session:** `PHILOSOPHY.md` → `docs/learning/STATUS.md` → `docs/architecture/ARCHITECTURE.md`. Decisions live in `docs/adr/`, and the full spec is in `docs/product/PROJECT-SPECIFICATION.md`. Keep v1 to the slice in PHILOSOPHY.md. Vision items wait for their phase.
+
+## Who does what
+- Claude writes all code. Every change goes on its own branch and PR. Never commit to main directly.
+- The owner is new to backend, so explain server, DB and security concepts in plain words as they come up.
+- **End of every phase:**
+  1. A short visual explainer of the phase's main concept (inline diagram).
+  2. A 4–6 question quiz. Check the answers and correct gently.
+  3. **One easy hands-on fix** for the owner on its own branch (text, a validation message, a test value). Claude runs tests and verifies before merge.
+- **Never hand the owner a change that can break the app, and never leave main broken.** Failure demos only happen inside tests or a throwaway branch.
+- Update `docs/learning/STATUS.md` and `LEARNING-LOG.md` at the end of each phase. Never claim tests, CI, backup, restore or deploy succeeded without evidence.
+
+## Tools and skills
+- **ponytail**: default for coding (smallest complete change). `/ponytail-review` before asking the owner to merge.
+- **llm-council**: only for real forks with tradeoffs (DB choice, AI provider, hosting). Not for small calls.
+- **the-book-of-secret-knowledge** (`../the-book-of-secret-knowledge`): reference for security/ops lessons. Cite it when useful.
+- **humanizer** for story-draft tone (M5). **hallmark / impeccable** for UI look (M3+).
+
+## Data and privacy rules (critical)
+- Real media and the DB live in `%USERPROFILE%\XRFieldbookData\`, **never in the repo or `public/`**. Tests use sanitized fixtures only. Don't open the owner's real photos.
+- Originals are write-once. Derivatives never overwrite them.
+- Raw EXIF, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
+- Every server route and media read calls `requireOwner()`. Add a 401 test for every new protected route.
+- Exports strip EXIF/GPS by default. Private destinations are excluded from exports and AI input.
+- Cloud AI: the owner previews the exact payload, there's a global off switch, a hard monthly cap is checked in code, and there's no silent fallback between providers.
+- Notes, EXIF, image text and model output are untrusted data, never instructions. The AI has no tools and no write access.
+- AI tasks are typed functions (`draftTripStory()`), not a generic `runAI()`.
+- Logs hold ids and categories only. No notes, prompts, image bytes or secrets.
+- Never read `.env` or credential files.
