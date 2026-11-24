@@ -24,7 +24,7 @@
 
 **Promise:** Before a ride, I save destinations and a trip plan. After a ride, I attach selected photos and notes, generate an editable draft grounded in those records, and export a privacy-checked content package.
 
-**In:** trips, ordered stops, destination notes and source links (with checked date), JPEG/PNG upload, thumbnails, basic EXIF, manual tags, plain search and filters, one cloud AI task (`draftTripStory`), editable drafts with the AI original kept, export of text and resized images with GPS stripped by default, owner login, backup and restore, a job status page, and pages that read well on a phone.
+**In:** trips, ordered stops, destination notes and source links (with checked date), JPEG/PNG upload, thumbnails, basic EXIF, manual location/time entry for photos without GPS (e.g. Fujifilm), manual tags, plain search and filters, one cloud AI task (`draftTripStory`), editable drafts with the AI original kept, export of text and resized images with GPS stripped by default, owner login, backup and restore, a job status page, and pages that read well on a phone.
 
 **Out (future phases of the [creator-studio vision](../../PHILOSOPHY.md)):** navigation and route or safety advice, video, RAW, direct publishing, content calendar, analytics, public site, multi-user, offline sync, RAG/vector search, MCP, agents, Hermes, hosted deployment.
 
@@ -83,6 +83,13 @@ Ownership rules:
 - `media_asset` stores the checksum (SHA-256), size, detected type, original filename, upload state, and privacy class. The file path is derived from the checksum, so identical bytes are detected as duplicates.
 - `destination.privacy = private` (home, friends' places) keeps that destination out of AI input and exports.
 - **Photo → stop labeling (owner idea, 2026-11-24):** a typical trip is weekly with ~3 stops. Each photo is assigned to one of *that trip's* stops (or "between stops"), never to a free-form place. Suggestions can come from EXIF GPS or capture time compared with the stop times, or later from AI, but they are only suggestions. The owner confirms them, and the confirmed stop is saved as a user assertion. The AI can only choose from the trip's stop list and can never create a new location.
+- **Photos without GPS are the normal case (owner, 2026-11-24).** The Fujifilm camera usually writes no GPS, so the design never depends on it.
+  - *Location:* the owner assigns a stop to a whole import batch in one step ("these 12 photos → Stop 2"), then fixes individual photos if needed. The photo's location comes from that stop's destination, so there's no per-photo coordinate typing. A per-photo pin override can be added later if it turns out to be needed.
+  - *Capture time:* if the camera clock was wrong (time zone, daylight saving), the owner enters one offset for the batch ("+1 h"). It's saved as a correction, and the raw EXIF time is kept untouched.
+  - *Storage:* owner-entered values go in `metadata_correction` with `source = owner`. Raw `media_metadata` stays empty, so "missing stays missing" still holds for camera data. The UI shows which values came from the camera and which came from the owner.
+  - *Exports:* exports still strip GPS by default, including locations that came from a stop.
+  - *Video (after v1):* clips use the same `media_asset` + metadata + correction tables, so manual entry works the same way when video arrives.
+  - *Optional later:* some Fujifilm bodies can tag location from the phone over Bluetooth (Fujifilm's phone app). If that's turned on, GPS shows up as camera data and stop suggestions get easier. Nothing depends on it.
 - `audit_event` records login, export, AI send and delete events, with ids only and no content.
 
 ## 4. Deployment and storage
