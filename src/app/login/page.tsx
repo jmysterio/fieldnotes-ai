@@ -1,5 +1,5 @@
 const MESSAGES: Record<string, string> = {
-  invalid: "That password didn't match.",
+  invalid: "That is not the password.",
   locked: "Too many tries. Wait 5 minutes and try again.",
 };
 

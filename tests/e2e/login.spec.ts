@@ -6,7 +6,7 @@ test("signed-out visitor is sent to login; owner can sign in and out", async ({ 
 
   await page.getByLabel("Password").fill("not-the-password");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "That password didn't match." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "That is not the password." })).toBeVisible();
 
   await page.getByLabel("Password").fill("e2e-owner-password");
   await page.getByRole("button", { name: "Sign in" }).click();
