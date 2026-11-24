@@ -1,52 +1,33 @@
 # STATUS
 
-**Current milestone:** 0–1 (Constraints + thin architecture). Docs written, **awaiting owner review**
-**Last verified commit:** none yet (first PR open)
-**App code:** none
+**Current milestone:** 2 (Walking skeleton). Code is up in a PR and waiting for the iPhone check and the owner's hands-on fix.
+**Last verified commit:** main `c754b8d` (Milestone 0–1 docs, merged 2026-11-24)
+**App code:** login, sessions, health and me routes, a protected home page
 
-## Done in this milestone
-- [x] Constraints captured ([ARCHITECTURE.md § Constraints](../architecture/ARCHITECTURE.md#constraints-confirmed-2026-11-24))
-- [x] First-release scope, non-goals and acceptance demo
-- [x] Context/container diagram with trust boundaries
-- [x] Conceptual data model
-- [x] Deployment/storage recommendation ([ADR-0001](../adr/0001-local-first-operating-model.md), [ADR-0002](../adr/0002-postgresql-database.md))
-- [x] Job design, threat sketch, risk list
-- [x] Auth decision ([ADR-0003](../adr/0003-single-owner-auth.md))
-- [x] Database choice: owner picked PostgreSQL (ADR-0002)
-- [ ] Owner review of ADR-0001 and ADR-0003
-- [ ] Phase 0–1 quiz
+## Milestone 0–1 (done 2026-11-24)
+Architecture, ADR-0001/0002/0003, and the philosophy doc are merged. Quiz: 3 of 5 (see LEARNING-LOG). The owner chose PostgreSQL.
 
-## Known failures
-None (nothing runs yet).
+## Milestone 2: acceptance criteria
+- [x] 1. Login page works. A wrong password shows an error, and the right one lands on home. *Evidence: Playwright `tests/e2e/login.spec.ts` passes locally.*
+- [x] 2. `GET /api/me` returns 401 with no cookie, 401 with a fake cookie, 401 with an expired session, and 200 with a valid session. *Evidence: `tests/integration/auth-routes.test.ts`.*
+- [x] 3. Logout deletes the session, and the old cookie then gets 401. *Same test file.*
+- [x] 4. The database lives in the local PostgreSQL 18 service, not in the repo. `git status` is clean after test runs.
+- [ ] 5. CI is green on the PR (link the Actions run).
+- [ ] 6. Manual: owner sets a password, runs a production build, and opens it from the iPhone on home Wi-Fi.
+
+Also covered by tests: only a hash of the session token is stored; cross-site login posts get 403; login locks after 5 wrong passwords.
+
+## Known issues
+- PostgreSQL's `listen_addresses` is still `'*'`. Remote logins are already refused (pg_hba allows only 127.0.0.1/::1, and there's no firewall rule). The owner should run the one-line admin fix (see LEARNING-LOG) for defense in depth.
+- CI runs on Linux only. Windows-specific risks (file locks, paths) get covered in M4, when there are files to test.
 
 ## Active assumptions
 - Home Wi-Fi only. The laptop is the server. $0–5/month.
 - Dev and tests use sanitized photos only, until the owner says otherwise.
 - AI provider for M5: Anthropic (Claude Haiku 5.5), with a $2/month hard cap in code.
 
-## Next task (proposed, NOT started): Walking skeleton (Milestone 2)
+## Owner hands-on fix (after CI is green, on its own branch)
+Change the wrong-password message in `src/app/login/page.tsx` to your own wording. Run `npm run build` then `npm run e2e` and watch the browser test fail, because it checks the exact text. Update `tests/e2e/login.spec.ts` to match and run it again until it's green. Claude reviews before merge.
 
-**Goal:** an app that runs, has a login, has a database, and proves that a logged-out request is denied. It also gets opened once from the iPhone.
-
-**Likely files**
-- `package.json`, `tsconfig.json`, `next.config.ts`, `.env.example`
-- `src/app/(auth)/login/page.tsx`, `src/app/page.tsx` (protected home, "Trips coming soon")
-- `src/app/api/health/route.ts` (public), `src/app/api/me/route.ts` (protected)
-- `src/lib/auth/` (`hashPassword`, `createSession`, `requireOwner`), `src/lib/db/` (Drizzle + PostgreSQL, `sessions` table), `drizzle/` migration
-- `scripts/set-owner-password.ts`
-- `tests/unit/auth.test.ts`, `tests/e2e/login.spec.ts`
-- `.github/workflows/ci.yml` (lint, typecheck, unit, build, e2e)
-
-**Acceptance criteria**
-1. `npm run dev` serves the login page. The wrong password shows an error, and the right one lands on the home page.
-2. `GET /api/me` without a cookie returns **401**, with a tampered cookie **401**, and with a valid session **200**.
-3. Logout deletes the session, and the old cookie then gets 401.
-4. The DB file lives in `XRFieldbookData/db/`, not in the repo. `git status` stays clean after running.
-5. CI is green on the PR (real Actions run linked, not just claimed).
-6. Manual: a production build opened from the iPhone on home Wi-Fi shows the login page.
-
-**Tests:** unit tests for hash/verify and session expiry; e2e tests for login, logout and 401 without a cookie.
-
-**Risks:** Windows firewall prompt, LAN IP binding, and installing PostgreSQL on Windows (service account, port 5432 bound to localhost only, password kept in `.env`).
-
-**Owner hands-on fix (after merge, own branch):** change the login error message text and run `npm test` to see what breaks and why.
+## Next task (proposed): Milestone 3, trips and destinations
+CRUD for trips, ordered stops, destinations, and source references with a checked date. Server-side validation, plus a 401 test for every new route.
