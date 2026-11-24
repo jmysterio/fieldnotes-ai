@@ -13,3 +13,9 @@ test-results/
 *.db
 XRFieldbookData/
 .claude/settings.local.json
+next-env.d.ts
+*.tsbuildinfo
+/build
+
+/playwright-report
+/test-results

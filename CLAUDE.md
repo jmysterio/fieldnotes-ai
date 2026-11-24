@@ -4,6 +4,14 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 
 **Read first, every session:** `PHILOSOPHY.md` → `docs/learning/STATUS.md` → `docs/architecture/ARCHITECTURE.md`. Decisions live in `docs/adr/`, and the full spec is in `docs/product/PROJECT-SPECIFICATION.md`. Keep v1 to the slice in PHILOSOPHY.md. Vision items wait for their phase.
 
+## Commands
+- `npm run dev`: dev server at http://localhost:3000. `npm run build && npm run start:lan` serves the iPhone on home Wi-Fi.
+- `npm test`: Vitest unit and integration tests (always against `TEST_DATABASE_URL`). `npm run e2e`: Playwright, needs `npm run build` first.
+- `npm run lint`, `npm run typecheck`
+- `npm run db:generate` after changing `src/lib/db/schema.ts`, then `npm run db:migrate` and `npm run db:migrate:test`
+- `npm run owner:password`: the owner sets the login password. Claude never sets or reads it.
+- Next.js 16 differs from older versions. Check `node_modules/next/dist/docs/` before using an API (see AGENTS.md).
+
 ## Who does what
 - Claude writes all code. Every change goes on its own branch and PR. Never commit to main directly.
 - The owner is new to backend, so explain server, DB and security concepts in plain words as they come up.
