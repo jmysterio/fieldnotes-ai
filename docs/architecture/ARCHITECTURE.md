@@ -26,6 +26,8 @@
 
 **In:** trips, ordered stops, destination notes and source links (with checked date), JPEG/PNG upload, thumbnails, basic EXIF, manual location/time entry for photos without GPS (e.g. Fujifilm), manual tags, plain search and filters, one cloud AI task (`draftTripStory`), editable drafts with the AI original kept, export of text and resized images with GPS stripped by default, owner login, backup and restore, a job status page, and pages that read well on a phone.
 
+**Export-spec reminder (owner request, 2026-11-24):** the trip-creation and upload screens show a compact "how to edit and export" card for TikTok, Instagram and YouTube, covering photos and videos: file type, aspect ratio, resolution, max size and length. It lives in one static data file in the repo, with no API and no scraping. Every platform entry has a source link and a "last checked" date, and the card flags entries older than 90 days because platforms change their specs. The numbers are checked against each platform's official help pages when the feature is built, not written from memory. Video specs are shown even though the app doesn't ingest video in v1, because they guide editing.
+
 **Out (future phases of the [creator-studio vision](../../PHILOSOPHY.md)):** navigation and route or safety advice, video, RAW, direct publishing, content calendar, analytics, public site, multi-user, offline sync, RAG/vector search, MCP, agents, Hermes, hosted deployment.
 
 **Acceptance demo:** the 9-step scenario in spec §3. Step 9 restores into a *clean folder* on this laptop.
@@ -158,7 +160,7 @@ Each job has these columns: `type`, `resource_id`, `status`, `attempts`, `max_at
 | Backups leak or go stale | Backups go to the owner's drive. Retention is N copies. Restore is drilled each milestone |
 | Runaway AI cost | Hard monthly cap (default $2) checked in code before each call. Usage and cost recorded per job |
 | Local Ollama fails (later) and silently uses the cloud | No automatic fallback. Provider is an explicit setting |
-| Claude Code sees private media | Real photos live in `XRFieldbookData`, outside the repo. Test fixtures are sanitized images |
+| Claude Code sees private media | Real photos live in `XRFieldbookData`, outside the repo. Test fixtures are sanitized images. **Before real photos are imported (M4):** Read/Bash deny rules in `.claude/settings.json` for `XRFieldbookData` and the editing drive (owner wants this hard block) |
 
 ## 7. Prioritized risks
 

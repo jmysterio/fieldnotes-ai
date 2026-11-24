@@ -8,3 +8,4 @@
 | Backup drive available (external SSD/USB)? | Restore drill target | M6 |
 | Final product name, domain, `@XploreR150` handle availability | Only before anything goes public | before going public |
 | Visual-aid repo to clone later? | Phase lessons | any time |
+| Editing external drive letter, for the Claude Code deny rules | Hard-block Claude from reading real photos | M4 (before real imports) |
