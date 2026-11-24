@@ -15,6 +15,9 @@ export async function requireOwner(): Promise<void> {
   if (!(await isOwnerSession(token))) redirect("/login");
 }
 
+/** 303 redirect with a relative Location: behind `next start -H 0.0.0.0`, req.url says 0.0.0.0, which a phone can't reach. */
+export const seeOther = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
+
 /** Blocks form posts from other sites. Browsers always send Origin on POST. */
 export function isSameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get("origin");

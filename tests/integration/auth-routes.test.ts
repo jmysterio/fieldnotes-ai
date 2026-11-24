@@ -52,13 +52,13 @@ describe("login and logout", () => {
   it("wrong password redirects back with an error and sets no cookie", async () => {
     const res = await login(loginRequest("wrong"));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${BASE}/login?error=invalid`);
+    expect(res.headers.get("location")).toBe("/login?error=invalid");
     expect(tokenFrom(res)).toBeUndefined();
   });
 
   it("right password sets an HttpOnly SameSite=Strict cookie that unlocks /api/me", async () => {
     const res = await login(loginRequest(PASSWORD));
-    expect(res.headers.get("location")).toBe(`${BASE}/`);
+    expect(res.headers.get("location")).toBe("/");
     const cookie = res.headers.get("set-cookie")!;
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Strict/i);
@@ -70,6 +70,11 @@ describe("login and logout", () => {
     const rows = await db.select().from(sessions);
     expect(rows).toHaveLength(1);
     expect(rows[0].id).not.toBe(token);
+  });
+
+  it("redirects with relative paths so a phone on the LAN stays on the laptop's address", async () => {
+    const res = await logout(withCookie("/api/logout", "x", "POST"));
+    expect(res.headers.get("location")).toBe("/login");
   });
 
   it("logout kills the session, so the old cookie gets 401", async () => {
@@ -86,7 +91,7 @@ describe("login and logout", () => {
   it("locks login after 5 wrong passwords, even for the right one", async () => {
     for (let i = 0; i < 5; i++) await login(loginRequest("wrong"));
     const res = await login(loginRequest(PASSWORD));
-    expect(res.headers.get("location")).toBe(`${BASE}/login?error=locked`);
+    expect(res.headers.get("location")).toBe("/login?error=locked");
     expect(tokenFrom(res)).toBeUndefined();
   });
 });

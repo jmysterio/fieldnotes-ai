@@ -5,7 +5,7 @@ const MESSAGES: Record<string, string> = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const message = error ? MESSAGES[error] : undefined;
+  const message = error && Object.hasOwn(MESSAGES, error) ? MESSAGES[error] : undefined;
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <h1 className="text-2xl font-semibold">XR Fieldbook</h1>
