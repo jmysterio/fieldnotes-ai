@@ -1,6 +1,6 @@
 # STATUS
 
-**Current milestone:** 2 (Walking skeleton). Code is up in a PR and waiting for the iPhone check and the owner's hands-on fix.
+**Current milestone:** 2 (Walking skeleton). All 6 acceptance criteria pass. Waiting on the quiz, PR merge and the owner's hands-on fix.
 **Last verified commit:** main `c754b8d` (Milestone 0–1 docs, merged 2026-11-24)
 **App code:** login, sessions, health and me routes, a protected home page
 
@@ -13,12 +13,13 @@ Architecture, ADR-0001/0002/0003, and the philosophy doc are merged. Quiz: 3 of 
 - [x] 3. Logout deletes the session, and the old cookie then gets 401. *Same test file.*
 - [x] 4. The database lives in the local PostgreSQL 18 service, not in the repo. `git status` is clean after test runs.
 - [x] 5. CI is green on the PR. *Evidence: Actions runs for `7dd4f14` and `2345aac` both succeeded.*
-- [ ] 6. Manual: owner sets a password, runs a production build, and opens it from the iPhone on home Wi-Fi.
+- [x] 6. Manual: owner sets a password, runs a production build, and opens it from the iPhone on home Wi-Fi. *Evidence: owner signed in and out on the iPhone at http://192.168.0.45:3000 on 2026-11-24.*
 
 Also covered by tests: only a hash of the session token is stored; cross-site login posts get 403; login locks after 5 wrong passwords.
 
 ## Known issues
 - ~~PostgreSQL listening on all interfaces~~ Fixed 2026-11-24: `listen_addresses = 'localhost'`, and netstat shows only 127.0.0.1:5432 and [::1]:5432.
+- ~~Home Wi-Fi set to Public, Node allowed on Public networks~~ Fixed 2026-11-24: the owner set "Jordan Wifi" to Private, and the Node.js inbound rules now allow Private only.
 - CI runs on Linux only. Windows-specific risks (file locks, paths) get covered in M4, when there are files to test.
 
 ## Active assumptions
