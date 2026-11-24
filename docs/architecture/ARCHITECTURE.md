@@ -11,7 +11,7 @@
 | CPU / RAM | i9-12900H (14 cores) / 16 GB | detected |
 | GPU | RTX 3070 Ti Laptop, 8 GB VRAM (+ Iris Xe) | detected |
 | Free disk | ~600 GB on C: | detected |
-| Tooling | Node 26, Ollama 0.40, gh CLI. No Docker, no PostgreSQL | detected |
+| Tooling | Node 26, Ollama 0.40, gh CLI. No Docker. PostgreSQL to be installed in M2 | detected |
 | Phone access | iPhone, **home Wi-Fi only** for first release | owner |
 | Budget | **$0–5 / month** hosting + AI combined | owner |
 | Backend experience | Basically none. Frontend React/TS/Tailwind from Kaizen | owner |
@@ -39,7 +39,7 @@ flowchart LR
     subgraph Laptop["Owner laptop (trusted)"]
       Web["Next.js app<br/>UI + server routes<br/>auth check on every route"]
       Worker["Worker process<br/>same repo"]
-      DB[("SQLite file<br/>trips, metadata, jobs, drafts")]
+      DB[("PostgreSQL<br/>trips, metadata, jobs, drafts")]
       Media[["Media folder outside repo<br/>originals (read-only)<br/>derivatives"]]
       Backup[["Backup target<br/>external drive"]]
     end
@@ -82,6 +82,7 @@ Ownership rules:
 - Each information kind gets its own table. Raw EXIF lives in `media_metadata`, owner fixes in `metadata_correction`, AI text in `content_draft`, and edits in `content_revision`. Nothing overwrites the layer below it.
 - `media_asset` stores the checksum (SHA-256), size, detected type, original filename, upload state, and privacy class. The file path is derived from the checksum, so identical bytes are detected as duplicates.
 - `destination.privacy = private` (home, friends' places) keeps that destination out of AI input and exports.
+- **Photo → stop labeling (owner idea, 2026-11-24):** a typical trip is weekly with ~3 stops. Each photo is assigned to one of *that trip's* stops (or "between stops"), never to a free-form place. Suggestions can come from EXIF GPS or capture time compared with the stop times, or later from AI, but they are only suggestions. The owner confirms them, and the confirmed stop is saved as a user assertion. The AI can only choose from the trip's stop list and can never create a new location.
 - `audit_event` records login, export, AI send and delete events, with ids only and no content.
 
 ## 4. Deployment and storage
@@ -95,9 +96,9 @@ Ownership rules:
 | Laptop asleep or off | App unavailable | Always on |
 
 **Recommendation:** run local-first ([ADR-0001](../adr/0001-local-first-operating-model.md)).
-- Data lives at `%USERPROFILE%\XRFieldbookData\` with `originals\`, `derivatives\`, `db\fieldbook.sqlite` and `tmp\`, all outside the repo.
+- Data lives at `%USERPROFILE%\XRFieldbookData\` with `originals\`, `derivatives\`, `pg\` (database files) and `tmp\`, all outside the repo.
 - Backups go to a separate drive.
-- The database is SQLite ([ADR-0002](../adr/0002-sqlite-over-postgres.md)).
+- The database is PostgreSQL, running as a local Windows service ([ADR-0002](../adr/0002-postgresql-database.md)).
 
 **Early deployment experiment (Milestone 2):**
 - Run `next build && next start` bound to the LAN IP.
@@ -108,12 +109,12 @@ Ownership rules:
 
 ## 5. Background jobs
 
-A `processing_jobs` table in SQLite and one worker process (`npm run worker`) that polls every ~2 seconds. No queue library.
+A `processing_jobs` table in PostgreSQL and one worker process (`npm run worker`) that polls every ~2 seconds. No queue library.
 
 ```mermaid
 stateDiagram-v2
   [*] --> queued
-  queued --> running : worker claims (atomic UPDATE ... WHERE status='queued')
+  queued --> running : worker claims (FOR UPDATE SKIP LOCKED)
   running --> succeeded
   running --> queued : retryable error, attempts < max (backoff)
   running --> failed : permanent error or attempts = max

@@ -2,7 +2,6 @@
 
 | Question | Why it matters | Needed by |
 |---|---|---|
-| SQLite (recommended) or PostgreSQL? | Sets the M2 setup work | M2 start |
 | Weekly time available and target first-use date | Pace and how big each PR is | M2 |
 | Rough photo collection size and typical batch per ride | Upload limits, thumbnail job sizing, backup drive size | M4 |
 | Real photos during development, or sanitized only? | Privacy of what Claude Code can see | M4 |
