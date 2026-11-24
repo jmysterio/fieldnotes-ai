@@ -1,6 +1,6 @@
 # STATUS
 
-**Current milestone:** 2 (Walking skeleton). All 6 acceptance criteria pass. Waiting on the quiz, PR merge and the owner's hands-on fix.
+**Current milestone:** 2 (Walking skeleton) is done: all 6 acceptance criteria pass, the quiz is logged, and the hands-on fix is merged (PR 4). Next up: Milestone 3.
 **Last verified commit:** main `c754b8d` (Milestone 0–1 docs, merged 2026-11-24)
 **App code:** login, sessions, health and me routes, a protected home page
 
@@ -27,8 +27,11 @@ Also covered by tests: only a hash of the session token is stored; cross-site lo
 - Dev and tests use sanitized photos only, until the owner says otherwise.
 - AI provider for M5: Anthropic (Claude Haiku 5.5), with a $2/month hard cap in code.
 
-## Owner hands-on fix (after CI is green, on its own branch)
-Change the wrong-password message in `src/app/login/page.tsx` to your own wording. Run `npm run build` then `npm run e2e` and watch the browser test fail, because it checks the exact text. Update `tests/e2e/login.spec.ts` to match and run it again until it's green. Claude reviews before merge.
+## Owner hands-on fix: done
+Reworded the wrong-password message and updated the browser test (PR 4, CI green).
+
+## Security follow-up
+`npm run owner:password` used to show the password on screen while typing. Fixed in the hide-password PR. The owner should set a new password once it's merged.
 
 ## Next task (proposed): Milestone 3, trips and destinations
 CRUD for trips, ordered stops, destinations, and source references with a checked date. Server-side validation, plus a 401 test for every new route.
