@@ -12,13 +12,13 @@ Architecture, ADR-0001/0002/0003, and the philosophy doc are merged. Quiz: 3 of 
 - [x] 2. `GET /api/me` returns 401 with no cookie, 401 with a fake cookie, 401 with an expired session, and 200 with a valid session. *Evidence: `tests/integration/auth-routes.test.ts`.*
 - [x] 3. Logout deletes the session, and the old cookie then gets 401. *Same test file.*
 - [x] 4. The database lives in the local PostgreSQL 18 service, not in the repo. `git status` is clean after test runs.
-- [ ] 5. CI is green on the PR (link the Actions run).
+- [x] 5. CI is green on the PR. *Evidence: Actions runs for `7dd4f14` and `2345aac` both succeeded.*
 - [ ] 6. Manual: owner sets a password, runs a production build, and opens it from the iPhone on home Wi-Fi.
 
 Also covered by tests: only a hash of the session token is stored; cross-site login posts get 403; login locks after 5 wrong passwords.
 
 ## Known issues
-- PostgreSQL's `listen_addresses` is still `'*'`. Remote logins are already refused (pg_hba allows only 127.0.0.1/::1, and there's no firewall rule). The owner should run the one-line admin fix (see LEARNING-LOG) for defense in depth.
+- ~~PostgreSQL listening on all interfaces~~ Fixed 2026-11-24: `listen_addresses = 'localhost'`, and netstat shows only 127.0.0.1:5432 and [::1]:5432.
 - CI runs on Linux only. Windows-specific risks (file locks, paths) get covered in M4, when there are files to test.
 
 ## Active assumptions
