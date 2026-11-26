@@ -2,8 +2,9 @@ import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addSource, deleteDestination, deleteSource, updateDestination } from "@/app/actions";
-import { button, DeleteForm, DestinationFields, input, label, Nav, Notes, primary } from "@/app/ui";
+import { Band, button, DeleteForm, DestinationFields, h2, Icon, input, label, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
+import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { destinations, sourceReferences, trips } from "@/lib/db/schema";
 import { isId } from "@/lib/form";
@@ -31,69 +32,79 @@ export default async function DestinationPage({ params, searchParams }: PageProp
   const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in the laptop's time zone
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
-      <Nav current="destinations" />
-      <h1 className="text-2xl font-semibold">
-        {dest.name}
-        {dest.isPrivate && <span className="ml-2 rounded bg-zinc-200 px-2 align-middle text-xs font-normal">Private</span>}
-      </h1>
-      {dest.town && <p className="-mt-4 text-zinc-600">{dest.town}</p>}
-      <Notes error={error} saved={saved} />
+    <>
+      <Band title={<>{dest.name}{dest.isPrivate && <PrivateTag />}</>} current="destinations">
+        {dest.town && <span>{dest.town}</span>}
+        <span>{onTrips.length === 0 ? "Not on a trip yet" : `On ${onTrips.length} ${onTrips.length === 1 ? "trip" : "trips"}`}</span>
+      </Band>
+      <main className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-8 sm:px-10 lg:grid-cols-[1fr_380px]">
+        <div className="flex min-w-0 flex-col gap-8">
+          <Notes error={error} saved={saved} />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">On these trips</h2>
-        {onTrips.length === 0 ? (
-          <p className="text-zinc-600">Not on a trip yet. Open a trip and add this place as a stop.</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-zinc-300 rounded border border-zinc-300">
-            {onTrips.map((t) => (
-              <li key={`${t.id}-${t.stop}`}>
-                <Link href={`/trips/${t.id}`} className="flex justify-between gap-3 p-3">
-                  <span className="font-medium underline">{t.title}</span>
-                  <span className="text-sm text-zinc-600">Stop {t.stop} · {t.trip_date ?? "No date"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <section aria-labelledby="on-trips" className="flex flex-col gap-3">
+            <h2 id="on-trips" className={h2}>On these trips</h2>
+            {onTrips.length === 0 ? (
+              <p className="text-muted">Not on a trip yet. Open a trip and add this place as a stop.</p>
+            ) : (
+              <ul className="border-t border-rule">
+                {onTrips.map((t) => (
+                  <li key={`${t.id}-${t.stop}`} className="border-b border-rule">
+                    <Link href={`/trips/${t.id}`} className="group flex items-center gap-3 py-3 hover:bg-white sm:px-3">
+                      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-route text-sm font-bold text-white tabular-nums">{t.stop}</span>
+                      <span className="flex-1 font-extrabold group-hover:underline">{t.title}</span>
+                      <span className="text-sm text-muted tabular-nums">
+                        <span className="sr-only">Stop {t.stop} · </span>{formatDay(t.trip_date)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Sources</h2>
-        {sources.length === 0 && <p className="text-zinc-600">No sources yet. Add a link where you checked hours, rules or directions.</p>}
-        {sources.length > 0 && <ul className="flex flex-col divide-y divide-zinc-300 rounded border border-zinc-300">
-          {sources.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-start gap-2 p-3">
-              <div className="flex min-w-0 flex-1 flex-col">
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{s.url}</a>
-                {s.note && <span>{s.note}</span>}
-                <span className="text-sm text-zinc-600">Checked {s.checkedOn}</span>
-              </div>
-              <form action={deleteSource}>
-                <input type="hidden" name="destinationId" value={dest.id} />
-                <input type="hidden" name="sourceId" value={s.id} />
-                <button type="submit" className={button}>Remove</button>
-              </form>
-            </li>
-          ))}
-        </ul>}
-        <form action={addSource} className="flex flex-col gap-3 rounded border border-zinc-300 p-4">
-          <input type="hidden" name="destinationId" value={dest.id} />
-          <label className={label}>Link<input name="url" type="url" required placeholder="https://www.nps.gov/cuva/" className={input} /></label>
-          <label className={label}>What it says (optional)<input name="note" maxLength={1000} placeholder="Open dawn to dusk" className={input} /></label>
-          <label className={label}>Date you checked it<input name="checkedOn" type="date" required defaultValue={today} className={input} /></label>
-          <button type="submit" className={primary}>Add source</button>
-        </form>
-      </section>
+          <section aria-labelledby="sources" className="flex flex-col gap-3">
+            <h2 id="sources" className={h2}>Sources</h2>
+            {sources.length === 0 ? (
+              <p className="text-muted">No sources yet. Add a link where you checked hours, rules or directions.</p>
+            ) : (
+              <ul className="border-t border-rule">
+                {sources.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-start gap-3 border-b border-rule py-3">
+                    <div className="min-w-0 flex-1">
+                      <SourceLink url={s.url} />
+                      {s.note && <p className="max-w-[70ch]">{s.note}</p>}
+                      <p className="text-sm text-muted tabular-nums">Checked {formatDay(s.checkedOn)}</p>
+                    </div>
+                    <form action={deleteSource}>
+                      <input type="hidden" name="destinationId" value={dest.id} />
+                      <input type="hidden" name="sourceId" value={s.id} />
+                      <button type="submit" className={button}><Icon name="remove" className="size-4" /> Remove</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form action={addSource} className={`${panel} flex flex-col gap-4`}>
+              <h3 className="font-extrabold">Add a source</h3>
+              <input type="hidden" name="destinationId" value={dest.id} />
+              <label className={label}>Link<input name="url" type="url" required placeholder="https://www.nps.gov/cuva/" className={input} /></label>
+              <label className={label}>What it says (optional)<input name="note" maxLength={1000} placeholder="Open dawn to dusk" className={input} /></label>
+              <label className={label}>Date you checked it<input name="checkedOn" type="date" required defaultValue={today} className={input} /></label>
+              <button type="submit" className={`${primary} self-start`}>Add source</button>
+            </form>
+          </section>
+        </div>
 
-      <form action={updateDestination} className="flex flex-col gap-3 rounded border border-zinc-300 p-4">
-        <h2 className="font-semibold">Destination details</h2>
-        <input type="hidden" name="destinationId" value={dest.id} />
-        <DestinationFields d={dest} />
-        <button type="submit" className={primary}>Save destination</button>
-      </form>
-
-      <DeleteForm action={deleteDestination} hidden={{ destinationId: dest.id }} what="destination" />
-    </main>
+        <aside className="flex flex-col gap-6">
+          <form action={updateDestination} className={`${panel} flex flex-col gap-4`}>
+            <h2 className={h2}>Destination details</h2>
+            <input type="hidden" name="destinationId" value={dest.id} />
+            <DestinationFields d={dest} />
+            <button type="submit" className={primary}>Save destination</button>
+          </form>
+          <DeleteForm action={deleteDestination} hidden={{ destinationId: dest.id }} what="destination" />
+        </aside>
+      </main>
+    </>
   );
 }

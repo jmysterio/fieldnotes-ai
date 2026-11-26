@@ -40,7 +40,8 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
 
   // the trip list shows its stops, and a stop links to its destination, which links back to the trip
   await page.getByRole("link", { name: "Trips" }).click();
-  await expect(page.getByText(`1. Ledges ${run}  →  2. Falls ${run}`)).toBeVisible();
+  const tripRow = page.getByRole("link", { name: `Valley loop ${run}` });
+  await expect(tripRow.getByRole("listitem")).toHaveText([`1Ledges ${run}`, `2Falls ${run}`]);
   await page.getByRole("link", { name: `Valley loop ${run}` }).click();
   await page.getByRole("link", { name: `Ledges ${run}` }).click();
   await expect(page.getByRole("heading", { name: "On these trips" })).toBeVisible();

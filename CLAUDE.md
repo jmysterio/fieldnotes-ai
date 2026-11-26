@@ -3,6 +3,7 @@
 Personal trip, photo and story journal for motorcycle exploration in Northeast Ohio. One owner. Runs on the owner's Windows laptop, used from an iPhone on home Wi-Fi. Repo slug `fieldnotes-ai` (product name not cleared yet).
 
 **Read first, every session:** `PHILOSOPHY.md` → `docs/learning/STATUS.md` → `docs/architecture/ARCHITECTURE.md`. Decisions live in `docs/adr/`, and the full spec is in `docs/product/PROJECT-SPECIFICATION.md`. Keep v1 to the slice in PHILOSOPHY.md. Vision items wait for their phase.
+**UI work:** read `PRODUCT.md` and `DESIGN.md` (Valley Park Brochure: black band, warm paper, route red only on the route) and the brief in `.impeccable/surfaces/` first.
 
 ## Commands
 - `npm run dev`: dev server at http://localhost:3000. `npm run build && npm run start:lan` serves the iPhone on home Wi-Fi.

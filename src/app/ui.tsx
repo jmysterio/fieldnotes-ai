@@ -1,13 +1,78 @@
-// Shared bits for the pages. Plain styling for now; the real look comes in Milestone 3b.
+// Shared pieces for the pages, in the Valley Park Brochure style (see .impeccable/surfaces/).
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { SavedToast } from "@/app/saved-toast";
 import type { destinations } from "@/lib/db/schema";
+import { formatDay } from "@/lib/dates";
+import { CHECKED_ON, EXPORT_SPECS } from "@/lib/export-specs";
 
-export const input = "w-full rounded border border-zinc-400 px-3 py-2 text-base";
-export const button = "rounded border border-zinc-400 px-3 py-2";
-export const primary = "rounded bg-zinc-900 px-3 py-2 text-white";
-export const label = "flex flex-col gap-1 text-sm";
+export const input =
+  "w-full border border-band bg-white px-3 py-2.5 text-base placeholder:text-[#77716a] hover:border-water";
+export const button =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 border border-band bg-white px-3 font-semibold hover:bg-paper disabled:cursor-not-allowed disabled:border-rule disabled:text-muted disabled:hover:bg-white";
+export const primary =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 bg-band px-5 font-bold text-white hover:bg-[#333]";
+export const label = "flex flex-col gap-1.5 text-sm font-semibold";
+export const panel = "border border-rule bg-white p-5";
+export const h2 = "text-lg font-extrabold";
+export const link = "font-semibold text-water underline";
+
+/** The brochure's black title band, with the page title and the app menu. */
+export function Band({ title, current, children }: { title: ReactNode; current: "trips" | "destinations"; children?: ReactNode }) {
+  const navLink = (href: string, name: string, here: boolean) => (
+    <Link
+      href={href}
+      aria-current={here ? "page" : undefined}
+      className={`pb-1 font-bold ${here ? "border-b-[3px] border-white" : "text-white/75 hover:text-white"}`}
+    >
+      {name}
+    </Link>
+  );
+  return (
+    <>
+      <header className="bg-band text-white">
+        <div className="mx-auto flex max-w-7xl flex-col-reverse gap-6 px-5 pt-5 pb-5 sm:px-10 lg:min-h-[120px] lg:flex-row lg:items-end lg:justify-between">
+          <h1 className="text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">{title}</h1>
+          <nav aria-label="Main" className="flex items-center gap-5 whitespace-nowrap sm:gap-6">
+            <span className="mr-auto hidden text-sm font-bold tracking-wide text-white/75 sm:inline lg:hidden">XR Fieldbook</span>
+            {navLink("/", "Trips", current === "trips")}
+            {navLink("/destinations", "Destinations", current === "destinations")}
+            <form method="post" action="/api/logout">
+              <button type="submit" className="cursor-pointer pb-1 font-bold text-white/75 hover:text-white">Sign out</button>
+            </form>
+          </nav>
+        </div>
+      </header>
+      {children && (
+        <div className="border-b border-rule">
+          <p className="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-1 px-5 py-3 font-medium text-muted sm:px-10">{children}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Line icons, one stroke weight, so controls never rely on text glyphs. */
+const PATHS = {
+  up: "M12 19V5M5 12l7-7 7 7",
+  down: "M12 5v14M19 12l-7 7-7-7",
+  check: "M5 12.5l4.5 4.5L19 7",
+  remove: "M6 6l12 12M18 6L6 18",
+  external: "M14 5h5v5M19 5l-8 8M17 14v5H5V7h5",
+  alert: "M12 4l9 16H3L12 4zM12 10v4M12 17v.5",
+} as const;
+export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="square" aria-hidden="true" className={className}>
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+export function PrivateTag() {
+  return <span className="ml-2 inline-block border border-band px-1.5 align-middle text-xs font-bold tracking-wide uppercase">Private</span>;
+}
 
 const MESSAGES: Record<string, string> = {
   title: "Give the trip a name (up to 200 characters).",
@@ -45,33 +110,30 @@ const SAVED: Record<string, string> = {
 /** The page's ?error= and ?saved= notes: a red message that stays, or a green one that fades. */
 export function Notes({ error, saved }: { error?: string; saved?: string }) {
   if (error && Object.hasOwn(MESSAGES, error)) {
-    return <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{MESSAGES[error]}</p>;
+    return (
+      <p role="alert" className="flex items-start gap-3 border-2 border-band bg-white p-4 font-semibold">
+        <Icon name="alert" className="mt-0.5 size-5 shrink-0" />
+        {MESSAGES[error]}
+      </p>
+    );
   }
   // a fresh key per render, so saving the same thing twice shows the note again
-  if (saved && Object.hasOwn(SAVED, saved)) return <SavedToast key={randomUUID()} message={SAVED[saved]} />;
+  if (saved && Object.hasOwn(SAVED, saved)) {
+    return <SavedToast key={randomUUID()} message={SAVED[saved]} icon={<Icon name="check" />} />;
+  }
   return null;
-}
-
-export function Nav({ current }: { current: "trips" | "destinations" }) {
-  const link = (href: string, name: string, here: boolean) => (
-    <Link href={href} aria-current={here ? "page" : undefined} className={here ? "font-semibold" : "underline"}>{name}</Link>
-  );
-  return (
-    <nav className="flex gap-4 border-b border-zinc-300 pb-3">
-      {link("/", "Trips", current === "trips")}
-      {link("/destinations", "Destinations", current === "destinations")}
-    </nav>
-  );
 }
 
 export function DeleteForm({ action, hidden, what }: { action: (f: FormData) => Promise<void>; hidden: Record<string, string>; what: string }) {
   return (
-    <form action={action} className="flex flex-wrap items-center gap-3 border-t border-zinc-300 pt-4">
+    <form action={action} className="flex flex-wrap items-center gap-4 border-t border-rule pt-5">
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="confirm" /> Yes, delete this {what}
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" name="confirm" className="size-4 accent-band" /> Yes, delete this {what}
       </label>
-      <button type="submit" className="rounded border border-red-400 px-3 py-2 text-red-800">Delete {what}</button>
+      <button type="submit" className={`${button} hover:bg-band hover:text-white`}>
+        Delete {what}
+      </button>
     </form>
   );
 }
@@ -84,14 +146,55 @@ export function DestinationFields({ d = {} }: { d?: Values }) {
       <label className={label}>Name<input name="name" required maxLength={200} defaultValue={d.name} className={input} /></label>
       <label className={label}>Town (optional)<input name="town" maxLength={200} defaultValue={d.town} className={input} /></label>
       <div className="grid grid-cols-2 gap-3">
-        <label className={label}>Latitude (optional)<input name="latitude" inputMode="decimal" defaultValue={d.latitude ?? ""} className={input} /></label>
-        <label className={label}>Longitude (optional)<input name="longitude" inputMode="decimal" defaultValue={d.longitude ?? ""} className={input} /></label>
+        <label className={label}>Latitude (optional)<input name="latitude" inputMode="decimal" defaultValue={d.latitude ?? ""} className={`${input} tabular-nums`} /></label>
+        <label className={label}>Longitude (optional)<input name="longitude" inputMode="decimal" defaultValue={d.longitude ?? ""} className={`${input} tabular-nums`} /></label>
       </div>
       <label className={label}>Notes (optional)<textarea name="notes" rows={3} maxLength={5000} defaultValue={d.notes} className={input} /></label>
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="isPrivate" defaultChecked={d.isPrivate} className="mt-1" />
+      <label className="flex items-start gap-2.5 text-sm">
+        <input type="checkbox" name="isPrivate" defaultChecked={d.isPrivate} className="mt-0.5 size-4 accent-band" />
         <span>Private place (like home). Left out of anything you export to post. AI can still use it.</span>
       </label>
     </>
+  );
+}
+
+/** A link shown as host and path, breaking only after slashes; the full URL stays in href. */
+export function SourceLink({ url }: { url: string }) {
+  const shown = url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  const parts = shown.split("/");
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={`${link} break-words`}>
+      {parts.map((p, i) => (
+        <span key={i}>{p}{i < parts.length - 1 && <>/<wbr /></>}</span>
+      ))}
+    </a>
+  );
+}
+
+/** What to export for each platform, so editing on the laptop targets the right size from the start. */
+export function ExportSpecs() {
+  return (
+    <section aria-labelledby="export-specs" className={panel}>
+      <h2 id="export-specs" className={h2}>Export specs</h2>
+      <p className="mt-1 text-sm text-muted">From each platform&apos;s help pages, checked {formatDay(CHECKED_ON)}.</p>
+      {EXPORT_SPECS.map((p) => (
+        <div key={p.name} className="mt-4 border-t border-rule pt-3">
+          <h3 className="font-extrabold">{p.name}</h3>
+          <dl className="mt-1 text-sm">
+            {p.specs.map((s) => (
+              <div key={s.what} className="grid grid-cols-[6.5rem_1fr] gap-2 py-1">
+                <dt className="font-semibold">{s.what}</dt>
+                <dd className="tabular-nums">
+                  {s.value}{" "}
+                  <a href={s.source} target="_blank" rel="noopener noreferrer" className="inline-flex text-water" aria-label={`${p.name} source for ${s.what}`}>
+                    <Icon name="external" className="size-3.5" />
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </section>
   );
 }

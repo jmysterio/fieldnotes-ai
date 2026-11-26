@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
-/** Shows "✓ Trip saved" for a moment after a save, then hides and drops ?saved from the address bar. */
-export function SavedToast({ message }: { message: string }) {
+/** Shows "Trip saved" for a moment after a save, then hides and drops ?saved from the address bar. */
+export function SavedToast({ message, icon }: { message: string; icon: ReactNode }) {
   const [shown, setShown] = useState(true);
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -15,9 +15,9 @@ export function SavedToast({ message }: { message: string }) {
   return (
     <div
       role="status"
-      className="toast fixed inset-x-4 bottom-4 z-10 mx-auto flex max-w-sm items-center gap-2 rounded-lg bg-green-800 px-4 py-3 text-white shadow-lg"
+      className="toast fixed inset-x-4 bottom-4 z-10 mx-auto flex max-w-sm items-center gap-3 bg-park px-4 py-3 font-bold text-white shadow-[0_8px_24px_rgb(0_0_0/0.25)]"
     >
-      <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-white text-green-800">✓</span>
+      <span className="flex size-7 items-center justify-center bg-white text-park">{icon}</span>
       {message}
     </div>
   );
