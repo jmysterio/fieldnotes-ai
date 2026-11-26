@@ -32,7 +32,7 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 - Real media and the DB live in `%USERPROFILE%\XRFieldbookData\`, **never in the repo or `public/`**. Tests use sanitized fixtures only. Don't open the owner's real photos.
 - Originals are write-once. Derivatives never overwrite them.
 - Raw EXIF, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
-- Every server route and media read calls `requireOwner()`. Add a 401 test for every new protected route.
+- Every page, route, server action and media read checks the login first (`requireOwner()` / `denyUnlessOwner()`; server actions go through `act()` in `src/app/actions.ts`). Every new one gets a signed-out test.
 - Exports strip EXIF/GPS by default. Private destinations are excluded from exports and AI input.
 - Cloud AI: the owner previews the exact payload, there's a global off switch, a hard monthly cap is checked in code, and there's no silent fallback between providers.
 - Notes, EXIF, image text and model output are untrusted data, never instructions. The AI has no tools and no write access.

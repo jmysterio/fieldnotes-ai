@@ -1,0 +1,168 @@
+"use server";
+// Server actions: each export is reachable by any POST, not only our forms,
+// so every one goes through act(), which checks the login before touching the database.
+import { and, asc, desc, eq, gt, lt, max } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { requireOwner } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { destinations, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { checked, day, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
+
+async function act(back: string, work: () => Promise<string | void>) {
+  await requireOwner();
+  let to: string | void;
+  try {
+    to = await work();
+  } catch (e) {
+    // shortcut: the redirect drops what was typed; the form's own required/maxLength catch most mistakes first. Upgrade to useActionState if retyping gets annoying.
+    if (e instanceof InvalidInput) redirect(`${back}?error=${e.field}`);
+    throw e;
+  }
+  redirect(to ?? back);
+}
+
+/** Where to send the owner back to; falls back to a list page if the id in the form is junk. */
+const pageOf = (kind: "trips" | "destinations", form: FormData, field: string) => {
+  const v = form.get(field);
+  return isId(v) ? `/${kind}/${v}` : kind === "trips" ? "/" : "/destinations";
+};
+
+const tripFields = (form: FormData) => ({
+  title: text(form, "title", { required: true }),
+  tripDate: day(form, "tripDate"),
+  notes: text(form, "notes", { max: 5000 }),
+});
+
+const destinationFields = (form: FormData) => {
+  const latitude = number(form, "latitude", -90, 90);
+  const longitude = number(form, "longitude", -180, 180);
+  if ((latitude === null) !== (longitude === null)) throw new InvalidInput("longitude");
+  return {
+    name: text(form, "name", { required: true }),
+    town: text(form, "town"),
+    latitude,
+    longitude,
+    isPrivate: checked(form, "isPrivate"),
+    notes: text(form, "notes", { max: 5000 }),
+  };
+};
+
+const confirmed = (form: FormData) => {
+  if (!checked(form, "confirm")) throw new InvalidInput("confirm");
+};
+
+// ---- Trips ----
+
+export async function createTrip(form: FormData) {
+  await act("/", async () => {
+    const [trip] = await db.insert(trips).values(tripFields(form)).returning({ id: trips.id });
+    return `/trips/${trip.id}`;
+  });
+}
+
+export async function updateTrip(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), async () => {
+    await db.update(trips).set(tripFields(form)).where(eq(trips.id, id(form, "tripId")));
+  });
+}
+
+export async function deleteTrip(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), async () => {
+    const tripId = id(form, "tripId");
+    confirmed(form);
+    await db.delete(trips).where(eq(trips.id, tripId)); // its stops go with it (cascade)
+    return "/";
+  });
+}
+
+// ---- Stops ----
+
+export async function addStop(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), async () => {
+    const tripId = id(form, "tripId");
+    const destinationId = id(form, "destinationId");
+    await db.transaction(async (tx) => {
+      const [trip] = await tx.select({ id: trips.id }).from(trips).where(eq(trips.id, tripId)).for("update");
+      if (!trip) throw new InvalidInput("tripId");
+      const [dest] = await tx.select({ id: destinations.id }).from(destinations).where(eq(destinations.id, destinationId));
+      if (!dest) throw new InvalidInput("destinationId");
+      const [{ last }] = await tx.select({ last: max(tripStops.position) }).from(tripStops).where(eq(tripStops.tripId, tripId));
+      await tx.insert(tripStops).values({ tripId, destinationId, position: (last ?? 0) + 1 });
+    });
+  });
+}
+
+export async function moveStop(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), async () => {
+    const stopId = id(form, "stopId");
+    const up = form.get("direction") === "up";
+    await db.transaction(async (tx) => {
+      const [stop] = await tx.select().from(tripStops).where(eq(tripStops.id, stopId)).for("update");
+      if (!stop) throw new InvalidInput("stopId");
+      const [neighbor] = await tx
+        .select()
+        .from(tripStops)
+        .where(and(eq(tripStops.tripId, stop.tripId), up ? lt(tripStops.position, stop.position) : gt(tripStops.position, stop.position)))
+        .orderBy(up ? desc(tripStops.position) : asc(tripStops.position))
+        .limit(1)
+        .for("update");
+      if (!neighbor) return; // already first or last
+      await tx.update(tripStops).set({ position: neighbor.position }).where(eq(tripStops.id, stop.id));
+      await tx.update(tripStops).set({ position: stop.position }).where(eq(tripStops.id, neighbor.id));
+    });
+  });
+}
+
+export async function removeStop(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), async () => {
+    await db.delete(tripStops).where(eq(tripStops.id, id(form, "stopId")));
+  });
+}
+
+// ---- Destinations ----
+
+export async function createDestination(form: FormData) {
+  await act("/destinations", async () => {
+    const [dest] = await db.insert(destinations).values(destinationFields(form)).returning({ id: destinations.id });
+    return `/destinations/${dest.id}`;
+  });
+}
+
+export async function updateDestination(form: FormData) {
+  await act(pageOf("destinations", form, "destinationId"), async () => {
+    await db.update(destinations).set(destinationFields(form)).where(eq(destinations.id, id(form, "destinationId")));
+  });
+}
+
+export async function deleteDestination(form: FormData) {
+  await act(pageOf("destinations", form, "destinationId"), async () => {
+    const destinationId = id(form, "destinationId");
+    confirmed(form);
+    if ((await db.$count(tripStops, eq(tripStops.destinationId, destinationId))) > 0) throw new InvalidInput("inUse");
+    await db.delete(destinations).where(eq(destinations.id, destinationId)); // its sources go with it
+    return "/destinations";
+  });
+}
+
+// ---- Sources ----
+
+export async function addSource(form: FormData) {
+  await act(pageOf("destinations", form, "destinationId"), async () => {
+    const destinationId = id(form, "destinationId");
+    const values = {
+      destinationId,
+      url: httpUrl(form, "url"),
+      note: text(form, "note", { max: 1000 }),
+      checkedOn: day(form, "checkedOn", { required: true })!,
+    };
+    const [dest] = await db.select({ id: destinations.id }).from(destinations).where(eq(destinations.id, destinationId));
+    if (!dest) throw new InvalidInput("destinationId");
+    await db.insert(sourceReferences).values(values);
+  });
+}
+
+export async function deleteSource(form: FormData) {
+  await act(pageOf("destinations", form, "destinationId"), async () => {
+    await db.delete(sourceReferences).where(eq(sourceReferences.id, id(form, "sourceId")));
+  });
+}
