@@ -13,6 +13,7 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
     await page.getByLabel("Town (optional)").fill("Peninsula");
     await page.getByRole("button", { name: "Save destination" }).click();
     await expect(page.getByRole("heading", { name })).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText(/Destination saved/);
   }
 
   // a bad link is refused with a message, not saved
@@ -25,6 +26,7 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   await page.getByLabel("Name").fill(`Valley loop ${run}`);
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page.getByRole("heading", { name: `Valley loop ${run}` })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText(/Trip created/);
   const tripUrl = page.url();
 
   for (const [i, name] of [`Falls ${run}`, `Ledges ${run}`].entries()) {
@@ -35,6 +37,14 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
 
   await page.getByRole("button", { name: "Move stop 2 up" }).click();
   await expect(page.getByText(`Stop 1: Ledges ${run}`)).toBeVisible();
+
+  // the trip list shows its stops, and a stop links to its destination, which links back to the trip
+  await page.getByRole("link", { name: "Trips" }).click();
+  await expect(page.getByText(`1. Ledges ${run}  →  2. Falls ${run}`)).toBeVisible();
+  await page.getByRole("link", { name: `Valley loop ${run}` }).click();
+  await page.getByRole("link", { name: `Ledges ${run}` }).click();
+  await expect(page.getByRole("heading", { name: "On these trips" })).toBeVisible();
+  await expect(page.getByRole("link", { name: `Valley loop ${run}` })).toBeVisible();
 
   // signed out, the same pages send you to login
   await page.context().clearCookies();

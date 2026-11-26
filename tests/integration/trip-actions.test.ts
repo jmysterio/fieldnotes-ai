@@ -29,7 +29,7 @@ async function redirectOf(p: Promise<unknown>): Promise<string> {
   throw new Error("action did not redirect");
 }
 
-const idFrom = (path: string) => path.split("/").pop()!;
+const idFrom = (path: string) => path.split("?")[0].split("/").pop()!;
 const signIn = async () => (token = await createSession());
 
 async function newTrip(title = "Cuyahoga loop") {
@@ -73,7 +73,7 @@ describe("trips", () => {
 
   it("creates a trip and opens its page", async () => {
     const to = await redirectOf(actions.createTrip(form({ title: "  Cuyahoga loop ", tripDate: "2026-11-28" })));
-    expect(to).toMatch(/^\/trips\/[0-9a-f-]{36}$/);
+    expect(to).toMatch(/^\/trips\/[0-9a-f-]{36}\?saved=tripCreated$/);
     const [trip] = await db.select().from(trips);
     expect(trip).toMatchObject({ title: "Cuyahoga loop", tripDate: "2026-11-28" });
   });
@@ -88,7 +88,7 @@ describe("trips", () => {
     const tripId = await newTrip();
     await redirectOf(actions.addStop(form({ tripId, destinationId: await newDestination() })));
     expect(await redirectOf(actions.deleteTrip(form({ tripId })))).toBe(`/trips/${tripId}?error=confirm`);
-    expect(await redirectOf(actions.deleteTrip(form({ tripId, confirm: "on" })))).toBe("/");
+    expect(await redirectOf(actions.deleteTrip(form({ tripId, confirm: "on" })))).toBe("/?saved=tripDeleted");
     expect(await db.select().from(trips)).toHaveLength(0);
     expect(await db.select().from(tripStops)).toHaveLength(0);
   });

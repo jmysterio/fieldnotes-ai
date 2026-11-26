@@ -1,4 +1,7 @@
 // Shared bits for the pages. Plain styling for now; the real look comes in Milestone 3b.
+import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import { SavedToast } from "@/app/saved-toast";
 import type { destinations } from "@/lib/db/schema";
 
 export const input = "w-full rounded border border-zinc-400 px-3 py-2 text-base";
@@ -25,9 +28,40 @@ const MESSAGES: Record<string, string> = {
   checkedOn: "Enter the date you checked this source.",
 };
 
-export function ErrorNote({ error }: { error?: string }) {
-  if (!error || !Object.hasOwn(MESSAGES, error)) return null;
-  return <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{MESSAGES[error]}</p>;
+const SAVED: Record<string, string> = {
+  tripCreated: "Trip created",
+  tripSaved: "Trip saved",
+  tripDeleted: "Trip deleted",
+  stopAdded: "Stop added",
+  stopMoved: "Stop moved",
+  stopRemoved: "Stop removed",
+  destinationCreated: "Destination saved",
+  destinationSaved: "Destination saved",
+  destinationDeleted: "Destination deleted",
+  sourceAdded: "Source added",
+  sourceRemoved: "Source removed",
+};
+
+/** The page's ?error= and ?saved= notes: a red message that stays, or a green one that fades. */
+export function Notes({ error, saved }: { error?: string; saved?: string }) {
+  if (error && Object.hasOwn(MESSAGES, error)) {
+    return <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{MESSAGES[error]}</p>;
+  }
+  // a fresh key per render, so saving the same thing twice shows the note again
+  if (saved && Object.hasOwn(SAVED, saved)) return <SavedToast key={randomUUID()} message={SAVED[saved]} />;
+  return null;
+}
+
+export function Nav({ current }: { current: "trips" | "destinations" }) {
+  const link = (href: string, name: string, here: boolean) => (
+    <Link href={href} aria-current={here ? "page" : undefined} className={here ? "font-semibold" : "underline"}>{name}</Link>
+  );
+  return (
+    <nav className="flex gap-4 border-b border-zinc-300 pb-3">
+      {link("/", "Trips", current === "trips")}
+      {link("/destinations", "Destinations", current === "destinations")}
+    </nav>
+  );
 }
 
 export function DeleteForm({ action, hidden, what }: { action: (f: FormData) => Promise<void>; hidden: Record<string, string>; what: string }) {
@@ -56,7 +90,7 @@ export function DestinationFields({ d = {} }: { d?: Values }) {
       <label className={label}>Notes (optional)<textarea name="notes" rows={3} maxLength={5000} defaultValue={d.notes} className={input} /></label>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="isPrivate" defaultChecked={d.isPrivate} className="mt-1" />
-        <span>Private place (like home). Never included in exports or sent to AI.</span>
+        <span>Private place (like home). Left out of anything you export to post. AI can still use it.</span>
       </label>
     </>
   );

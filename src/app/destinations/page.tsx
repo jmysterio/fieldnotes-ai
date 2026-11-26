@@ -1,24 +1,36 @@
-import { asc } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { createDestination } from "@/app/actions";
-import { DestinationFields, ErrorNote, primary } from "@/app/ui";
+import { DestinationFields, Nav, Notes, primary } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { destinations } from "@/lib/db/schema";
+import { destinations, tripStops } from "@/lib/db/schema";
 
 export default async function DestinationsPage({ searchParams }: PageProps<"/destinations">) {
   await requireOwner();
-  const { error } = (await searchParams) as { error?: string };
-  const list = await db.select().from(destinations).orderBy(asc(destinations.name));
+  const { error, saved } = (await searchParams) as { error?: string; saved?: string };
+  const list = await db
+    .select({
+      id: destinations.id,
+      name: destinations.name,
+      town: destinations.town,
+      isPrivate: destinations.isPrivate,
+      trips: sql<number>`count(distinct ${tripStops.tripId})::int`,
+    })
+    .from(destinations)
+    .leftJoin(tripStops, eq(tripStops.destinationId, destinations.id))
+    .groupBy(destinations.id)
+    .orderBy(asc(destinations.name));
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
-      <Link href="/" className="underline">← Trips</Link>
+      <Nav current="destinations" />
       <h1 className="text-2xl font-semibold">Destinations</h1>
+      <p className="text-sm text-zinc-600">Places you ride to. Save one once, then add it as a stop on any trip.</p>
+      <Notes error={error} saved={saved} />
 
       <form action={createDestination} className="flex flex-col gap-3 rounded border border-zinc-300 p-4">
         <h2 className="font-semibold">New destination</h2>
-        <ErrorNote error={error} />
         <DestinationFields />
         <button type="submit" className={primary}>Save destination</button>
       </form>
@@ -34,7 +46,11 @@ export default async function DestinationsPage({ searchParams }: PageProps<"/des
                   {d.name}
                   {d.isPrivate && <span className="ml-2 rounded bg-zinc-200 px-2 text-xs font-normal">Private</span>}
                 </span>
-                <span className="text-sm text-zinc-600">{d.town}</span>
+                <span className="text-right text-sm text-zinc-600">
+                  {d.town}
+                  <br />
+                  {d.trips === 0 ? "Not on a trip yet" : `On ${d.trips} ${d.trips === 1 ? "trip" : "trips"}`}
+                </span>
               </Link>
             </li>
           ))}

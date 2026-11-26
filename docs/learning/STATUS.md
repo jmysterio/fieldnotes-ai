@@ -40,7 +40,12 @@ Reworded the wrong-password message and updated the browser test (PR 4, CI green
 - [x] Sources per destination: http(s) link only, note, checked date.
 - [x] Server-side checks on every field (`src/lib/form.ts`). Junk ids and bad input come back as a message, not a crash. *Evidence: `tests/unit/form.test.ts`, `tests/integration/trip-actions.test.ts`.*
 - [x] Every server action sends a signed-out visitor to /login and changes nothing (11 actions, one test each). Pages too. *Evidence: same integration file, plus `tests/e2e/trips.spec.ts`.*
-- [ ] Owner checks it on the iPhone.
+- [x] Owner tried it on the iPhone (2026-11-26): 2 trips, 8 destinations. Feedback fixed in the same PR:
+  - A green "✓ Saved" note pops up after every save, then fades.
+  - Trips list shows each trip's stops. Each stop links to its destination, a destination lists the trips it's on, and every page has a Trips | Destinations menu.
+  - Private places now stay out of exports only. AI may read every record (owner decision).
+  - Date box no longer pokes out of its card on iPhone Safari.
+- [ ] Owner re-checks the fixes on the iPhone.
 
 ## Next: Milestone 3b, look and feel
 Pick the app's font and style (impeccable), and add the export-spec card on trip creation. Take the TikTok/Instagram/YouTube numbers from official pages.

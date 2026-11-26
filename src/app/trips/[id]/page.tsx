@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addStop, deleteTrip, moveStop, removeStop, updateTrip } from "@/app/actions";
-import { button, DeleteForm, ErrorNote, input, label, primary } from "@/app/ui";
+import { button, DeleteForm, input, label, Nav, Notes, primary } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { destinations, trips, tripStops } from "@/lib/db/schema";
@@ -11,13 +11,13 @@ import { isId } from "@/lib/form";
 export default async function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
   await requireOwner();
   const { id } = await params;
-  const { error } = (await searchParams) as { error?: string };
+  const { error, saved } = (await searchParams) as { error?: string; saved?: string };
   if (!isId(id)) notFound();
   const [trip] = await db.select().from(trips).where(eq(trips.id, id));
   if (!trip) notFound();
 
   const stops = await db
-    .select({ id: tripStops.id, name: destinations.name, town: destinations.town, isPrivate: destinations.isPrivate })
+    .select({ id: tripStops.id, destinationId: destinations.id, name: destinations.name, town: destinations.town, isPrivate: destinations.isPrivate })
     .from(tripStops)
     .innerJoin(destinations, eq(destinations.id, tripStops.destinationId))
     .where(eq(tripStops.tripId, id))
@@ -29,18 +29,22 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
-      <Link href="/" className="underline">← Trips</Link>
-      <h1 className="text-2xl font-semibold">{trip.title}</h1>
-      <ErrorNote error={error} />
+      <Nav current="trips" />
+      <div>
+        <h1 className="text-2xl font-semibold">{trip.title}</h1>
+        <p className="text-zinc-600">{trip.tripDate ?? "No date yet"}</p>
+      </div>
+      <Notes error={error} saved={saved} />
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Stops</h2>
-        {stops.length === 0 && <p className="text-zinc-600">No stops yet. Add the places you&apos;ll visit, in order.</p>}
-        <ol className="flex flex-col divide-y divide-zinc-300 rounded border border-zinc-300">
+        <h2 className="font-semibold">Stops on this trip</h2>
+        <p className="text-sm text-zinc-600">A stop is one of your saved destinations, placed on this trip in the order you&apos;ll visit it.</p>
+        {stops.length === 0 && <p className="text-zinc-600">No stops yet. Add the first one below.</p>}
+        {stops.length > 0 && <ol className="flex flex-col divide-y divide-zinc-300 rounded border border-zinc-300">
           {stops.map((s, i) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 p-3">
               <span className="font-medium">
-                Stop {i + 1}: {s.name}
+                Stop {i + 1}: <Link href={`/destinations/${s.destinationId}`} className="underline">{s.name}</Link>
                 {s.town && <span className="font-normal text-zinc-600"> · {s.town}</span>}
                 {s.isPrivate && <span className="ml-2 rounded bg-zinc-200 px-2 text-xs">Private</span>}
               </span>
@@ -68,7 +72,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
               </span>
             </li>
           ))}
-        </ol>
+        </ol>}
         {allDestinations.length === 0 ? (
           <p>
             <Link href="/destinations" className="underline">Add a destination</Link> first, then come back to add it as a stop.
@@ -87,6 +91,11 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
             </label>
             <button type="submit" className={primary}>Add stop</button>
           </form>
+        )}
+        {allDestinations.length > 0 && (
+          <p className="text-sm">
+            Not in the list? <Link href="/destinations" className="underline">Save a new destination</Link>, then add it here.
+          </p>
         )}
       </section>
 

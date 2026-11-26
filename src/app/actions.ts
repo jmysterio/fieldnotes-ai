@@ -8,7 +8,8 @@ import { db } from "@/lib/db";
 import { destinations, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { checked, day, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
 
-async function act(back: string, work: () => Promise<string | void>) {
+/** `saved` names the confirmation the next page shows (see SAVED in ui.tsx). */
+async function act(back: string, saved: string, work: () => Promise<string | void>) {
   await requireOwner();
   let to: string | void;
   try {
@@ -18,7 +19,7 @@ async function act(back: string, work: () => Promise<string | void>) {
     if (e instanceof InvalidInput) redirect(`${back}?error=${e.field}`);
     throw e;
   }
-  redirect(to ?? back);
+  redirect(`${to ?? back}?saved=${saved}`);
 }
 
 /** Where to send the owner back to; falls back to a list page if the id in the form is junk. */
@@ -54,20 +55,20 @@ const confirmed = (form: FormData) => {
 // ---- Trips ----
 
 export async function createTrip(form: FormData) {
-  await act("/", async () => {
+  await act("/", "tripCreated", async () => {
     const [trip] = await db.insert(trips).values(tripFields(form)).returning({ id: trips.id });
     return `/trips/${trip.id}`;
   });
 }
 
 export async function updateTrip(form: FormData) {
-  await act(pageOf("trips", form, "tripId"), async () => {
+  await act(pageOf("trips", form, "tripId"), "tripSaved", async () => {
     await db.update(trips).set(tripFields(form)).where(eq(trips.id, id(form, "tripId")));
   });
 }
 
 export async function deleteTrip(form: FormData) {
-  await act(pageOf("trips", form, "tripId"), async () => {
+  await act(pageOf("trips", form, "tripId"), "tripDeleted", async () => {
     const tripId = id(form, "tripId");
     confirmed(form);
     await db.delete(trips).where(eq(trips.id, tripId)); // its stops go with it (cascade)
@@ -78,7 +79,7 @@ export async function deleteTrip(form: FormData) {
 // ---- Stops ----
 
 export async function addStop(form: FormData) {
-  await act(pageOf("trips", form, "tripId"), async () => {
+  await act(pageOf("trips", form, "tripId"), "stopAdded", async () => {
     const tripId = id(form, "tripId");
     const destinationId = id(form, "destinationId");
     await db.transaction(async (tx) => {
@@ -93,7 +94,7 @@ export async function addStop(form: FormData) {
 }
 
 export async function moveStop(form: FormData) {
-  await act(pageOf("trips", form, "tripId"), async () => {
+  await act(pageOf("trips", form, "tripId"), "stopMoved", async () => {
     const stopId = id(form, "stopId");
     const up = form.get("direction") === "up";
     await db.transaction(async (tx) => {
@@ -114,7 +115,7 @@ export async function moveStop(form: FormData) {
 }
 
 export async function removeStop(form: FormData) {
-  await act(pageOf("trips", form, "tripId"), async () => {
+  await act(pageOf("trips", form, "tripId"), "stopRemoved", async () => {
     await db.delete(tripStops).where(eq(tripStops.id, id(form, "stopId")));
   });
 }
@@ -122,20 +123,20 @@ export async function removeStop(form: FormData) {
 // ---- Destinations ----
 
 export async function createDestination(form: FormData) {
-  await act("/destinations", async () => {
+  await act("/destinations", "destinationCreated", async () => {
     const [dest] = await db.insert(destinations).values(destinationFields(form)).returning({ id: destinations.id });
     return `/destinations/${dest.id}`;
   });
 }
 
 export async function updateDestination(form: FormData) {
-  await act(pageOf("destinations", form, "destinationId"), async () => {
+  await act(pageOf("destinations", form, "destinationId"), "destinationSaved", async () => {
     await db.update(destinations).set(destinationFields(form)).where(eq(destinations.id, id(form, "destinationId")));
   });
 }
 
 export async function deleteDestination(form: FormData) {
-  await act(pageOf("destinations", form, "destinationId"), async () => {
+  await act(pageOf("destinations", form, "destinationId"), "destinationDeleted", async () => {
     const destinationId = id(form, "destinationId");
     confirmed(form);
     if ((await db.$count(tripStops, eq(tripStops.destinationId, destinationId))) > 0) throw new InvalidInput("inUse");
@@ -147,7 +148,7 @@ export async function deleteDestination(form: FormData) {
 // ---- Sources ----
 
 export async function addSource(form: FormData) {
-  await act(pageOf("destinations", form, "destinationId"), async () => {
+  await act(pageOf("destinations", form, "destinationId"), "sourceAdded", async () => {
     const destinationId = id(form, "destinationId");
     const values = {
       destinationId,
@@ -162,7 +163,7 @@ export async function addSource(form: FormData) {
 }
 
 export async function deleteSource(form: FormData) {
-  await act(pageOf("destinations", form, "destinationId"), async () => {
+  await act(pageOf("destinations", form, "destinationId"), "sourceRemoved", async () => {
     await db.delete(sourceReferences).where(eq(sourceReferences.id, id(form, "sourceId")));
   });
 }
