@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("signed-out visitor is sent to login; owner can sign in and out", async ({ page }) => {
+test("signed-out visitor is sent to login; owner can sign in", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
 
@@ -12,8 +12,8 @@ test("signed-out visitor is sent to login; owner can sign in and out", async ({ 
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Trips" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  // No sign-out button (single owner); a browser without the cookie is signed out.
+  await page.context().clearCookies();
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
 });

@@ -19,7 +19,7 @@ export const h2 = "text-lg font-extrabold";
 export const link = "font-semibold text-water underline";
 
 /** The brochure's black title band, with the page title and the app menu. */
-export function Band({ title, current, children }: { title: ReactNode; current: "trips" | "destinations"; children?: ReactNode }) {
+export function Band({ title, current, children }: { title: ReactNode; current?: "trips" | "destinations"; children?: ReactNode }) {
   const navLink = (href: string, name: string, here: boolean) => (
     <Link
       href={href}
@@ -38,9 +38,6 @@ export function Band({ title, current, children }: { title: ReactNode; current: 
             <span className="mr-auto hidden text-sm font-bold tracking-wide text-white/75 sm:inline lg:hidden">XR Fieldbook</span>
             {navLink("/", "Trips", current === "trips")}
             {navLink("/destinations", "Destinations", current === "destinations")}
-            <form method="post" action="/api/logout">
-              <button type="submit" className="cursor-pointer pb-1 font-bold text-white/75 hover:text-white">Sign out</button>
-            </form>
           </nav>
         </div>
       </header>
@@ -61,6 +58,8 @@ const PATHS = {
   remove: "M6 6l12 12M18 6L6 18",
   external: "M14 5h5v5M19 5l-8 8M17 14v5H5V7h5",
   alert: "M12 4l9 16H3L12 4zM12 10v4M12 17v.5",
+  chevron: "M9 6l6 6-6 6",
+  plus: "M12 5v14M5 12h14",
 } as const;
 export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
   return (

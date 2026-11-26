@@ -1,7 +1,7 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { createTrip } from "@/app/actions";
-import { Band, ExportSpecs, h2, input, label, Notes, panel, primary } from "@/app/ui";
+import { Band, h2, input, label, Notes, panel, primary } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -25,7 +25,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       <Band title="Trips" current="trips">
         <span>{list.length} {list.length === 1 ? "trip" : "trips"}</span>
-        <span>Northeast Ohio</span>
       </Band>
       <main className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-8 sm:px-10 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-6">
@@ -71,7 +70,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <label className={label}>Date (optional)<input name="tripDate" type="date" className={input} /></label>
             <button type="submit" className={primary}>Create trip</button>
           </form>
-          <ExportSpecs />
         </aside>
       </main>
     </>

@@ -9,6 +9,7 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
 
   for (const name of [`Falls ${run}`, `Ledges ${run}`]) {
     await page.goto("/destinations");
+    await page.getByText("New destination").click();
     await page.getByLabel("Name").fill(name);
     await page.getByLabel("Town (optional)").fill("Peninsula");
     await page.getByRole("button", { name: "Save destination" }).click();
@@ -47,9 +48,16 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   await expect(page.getByRole("heading", { name: "On these trips" })).toBeVisible();
   await expect(page.getByRole("link", { name: `Valley loop ${run}` })).toBeVisible();
 
+  // destinations are grouped under their trip; the newest group starts open
+  await page.getByRole("link", { name: "Destinations" }).click();
+  const group = page.locator("details", { hasText: `Valley loop ${run}` });
+  await expect(group.getByRole("link", { name: `Falls ${run}` })).toBeVisible();
+  await group.getByText(`Valley loop ${run}`).click(); // close it
+  await expect(group.getByRole("link", { name: `Falls ${run}` })).toBeHidden();
+
   // signed out, the same pages send you to login
   await page.context().clearCookies();
-  for (const url of [tripUrl, destinationUrl, "/destinations"]) {
+  for (const url of [tripUrl, destinationUrl, "/destinations", "/specs"]) {
     await page.goto(url);
     await expect(page).toHaveURL(/\/login$/);
   }

@@ -177,7 +177,7 @@ Content sits in a centered column up to 1280px wide, with a 20px side gutter on 
 
 The black band is 120px tall at 1024px and up, with the title bottom-aligned at left and the nav at right. Below 1024px the nav stacks above the title. A meta strip (date, stop count, place) can sit directly under the band, separated from the page by a hairline rule.
 
-List pages (Trips, Destinations, a destination) use a two-column grid at 1024px: flexible content and a 380px aside holding the create or edit form. The trip page uses three columns: All trips nav (240px), the route (flexible), and sources plus trip details (360px), with a 40px gap. On the phone every page collapses to one column with the main content first; on the trip page the route comes first, then sources and details, then the trip list.
+Trips and a destination page use a two-column grid at 1024px: flexible content and a 380px aside holding the create or edit form. Destinations is one left-aligned column (max 56rem): a small "New destination" button that opens the form, then places grouped by trip in collapsible sections (newest trip open, the rest closed, "Not on a trip yet" last). The trip page uses three columns: All trips nav (240px), the route (flexible), and sources plus trip details (360px), with a 40px gap. On the phone every page collapses to one column with the main content first; on the trip page the route comes first, then sources and details, then the trip list.
 
 Spacing steps are 8, 12, 16, 20, 24, 32 and 40px. Stops are spaced 24px apart; form fields 16px; panel padding 20px.
 
@@ -221,7 +221,7 @@ Plain, square and firm, at least 44px tall.
 - **Lists:** not cards. Rows are separated by hairline rules top and bottom, and a row hovers to a white fill with its name underlined.
 
 ### Navigation
-- **Main nav:** in the black band, bold white text. The current page carries a 3px white underline; the others sit at 75% white and go full white on hover. Sign out is styled the same as a nav link.
+- **Main nav:** in the black band, bold white text. The current page carries a 3px white underline; the others sit at 75% white and go full white on hover. There is no sign-out control (single owner).
 - **All trips nav (trip page):** a ruled list; the current trip is extra-bold, the others medium, each with a muted date and stop count beneath.
 
 ### Notes and Toast
