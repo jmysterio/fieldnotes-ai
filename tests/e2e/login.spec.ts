@@ -10,7 +10,7 @@ test("signed-out visitor is sent to login; owner can sign in and out", async ({ 
 
   await page.getByLabel("Password").fill("e2e-owner-password");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Trips are coming in the next milestone.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Trips" })).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);

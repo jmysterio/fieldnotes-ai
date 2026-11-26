@@ -1,8 +1,8 @@
 # STATUS
 
-**Current milestone:** 2 (Walking skeleton) is done: all 6 acceptance criteria pass, the quiz is logged, and the hands-on fix is merged (PR 4). Next up: Milestone 3.
-**Last verified commit:** main `c754b8d` (Milestone 0–1 docs, merged 2026-11-24)
-**App code:** login, sessions, health and me routes, a protected home page
+**Current milestone:** 3a (trips and destinations) is built and in a PR, waiting for the iPhone check. Milestone 2 is done.
+**Last verified commit:** main `e3e22de` (password prompt fix, merged 2026-11-24)
+**App code:** login and sessions, trips with ordered stops, destinations with sources and a private flag
 
 ## Milestone 0–1 (done 2026-11-24)
 Architecture, ADR-0001/0002/0003, and the philosophy doc are merged. Quiz: 3 of 5 (see LEARNING-LOG). The owner chose PostgreSQL.
@@ -31,7 +31,21 @@ Also covered by tests: only a hash of the session token is stored; cross-site lo
 Reworded the wrong-password message and updated the browser test (PR 4, CI green).
 
 ## Security follow-up
-`npm run owner:password` used to show the password on screen while typing. Fixed in the hide-password PR. The owner should set a new password once it's merged.
+`npm run owner:password` used to show the password on screen while typing. Fixed in PR 5 (merged 2026-11-24).
 
-## Next task (proposed): Milestone 3, trips and destinations
-CRUD for trips, ordered stops, destinations, and source references with a checked date. Server-side validation, plus a 401 test for every new route.
+## Milestone 3a: trips and destinations (in a PR)
+- [x] Create, edit and delete trips. Delete needs a confirm box and takes the trip's stops with it.
+- [x] Ordered stops: add from saved destinations, move up/down, remove. Positions can have gaps; pages number them 1, 2, 3.
+- [x] Destinations with town, optional coordinates (both or neither) and a private flag. Can't be deleted while a trip uses it.
+- [x] Sources per destination: http(s) link only, note, checked date.
+- [x] Server-side checks on every field (`src/lib/form.ts`). Junk ids and bad input come back as a message, not a crash. *Evidence: `tests/unit/form.test.ts`, `tests/integration/trip-actions.test.ts`.*
+- [x] Every server action sends a signed-out visitor to /login and changes nothing (11 actions, one test each). Pages too. *Evidence: same integration file, plus `tests/e2e/trips.spec.ts`.*
+- [x] Owner tried it on the iPhone (2026-11-26): 2 trips, 8 destinations. Feedback fixed in the same PR:
+  - A green "✓ Saved" note pops up after every save, then fades.
+  - Trips list shows each trip's stops. Each stop links to its destination, a destination lists the trips it's on, and every page has a Trips | Destinations menu.
+  - Private places now stay out of exports only. AI may read every record (owner decision).
+  - Date box no longer pokes out of its card on iPhone Safari.
+- [ ] Owner re-checks the fixes on the iPhone.
+
+## Next: Milestone 3b, look and feel
+Pick the app's font and style (impeccable), and add the export-spec card on trip creation. Take the TikTok/Instagram/YouTube numbers from official pages.
