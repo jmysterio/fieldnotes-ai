@@ -1,28 +1,39 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Valley Park Brochure: a park brochure's black band over warm paper, route red for stops only. */
+@theme {
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --color-band: #111111;
+  --color-paper: #f3f1ea;
+  --color-rule: #d8d4c8;
+  --color-muted: #57534b;
+  --color-route: #c8102e;
+  --color-park: #4f7a3a;
+  --color-water: #2f6da3;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Light on purpose: planned at a laptop indoors, checked on a phone outdoors in daylight. */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-band);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-water);
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid var(--color-water);
+  outline-offset: 2px;
+}
+input,
+textarea,
+select {
+  caret-color: var(--color-water);
+}
+a {
+  text-underline-offset: 3px;
 }
 
 /* iPhone Safari gives date boxes a fixed native width that ignores width: 100%, so they poke out of their card. */
@@ -35,12 +46,12 @@ input[type="date"] {
 }
 
 .toast {
-  animation: toast-in 180ms ease-out;
+  animation: toast-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(0.75rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {

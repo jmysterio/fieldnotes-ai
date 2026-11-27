@@ -1,11 +1,12 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addStop, deleteTrip, moveStop, removeStop, updateTrip } from "@/app/actions";
-import { button, DeleteForm, input, label, Nav, Notes, primary } from "@/app/ui";
+import { Band, button, DeleteForm, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
+import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { destinations, trips, tripStops } from "@/lib/db/schema";
+import { destinations, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { isId } from "@/lib/form";
 
 export default async function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
@@ -26,89 +27,170 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
     .select({ id: destinations.id, name: destinations.name, town: destinations.town })
     .from(destinations)
     .orderBy(asc(destinations.name));
+  const allTrips = await db
+    .select({ id: trips.id, title: trips.title, tripDate: trips.tripDate, stops: sql<number>`count(${tripStops.id})::int` })
+    .from(trips)
+    .leftJoin(tripStops, eq(tripStops.tripId, trips.id))
+    .groupBy(trips.id)
+    .orderBy(sql`${trips.tripDate} desc nulls first`, desc(trips.createdAt));
+  const stopPlaces = stops.filter((s, i) => stops.findIndex((x) => x.destinationId === s.destinationId) === i);
+  const sources = stopPlaces.length
+    ? await db
+        .select()
+        .from(sourceReferences)
+        .where(inArray(sourceReferences.destinationId, stopPlaces.map((s) => s.destinationId)))
+        .orderBy(desc(sourceReferences.checkedOn))
+    : [];
+  const sourceCount = (destinationId: string) => sources.filter((src) => src.destinationId === destinationId).length;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
-      <Nav current="trips" />
-      <div>
-        <h1 className="text-2xl font-semibold">{trip.title}</h1>
-        <p className="text-zinc-600">{trip.tripDate ?? "No date yet"}</p>
-      </div>
-      <Notes error={error} saved={saved} />
+    <>
+      <Band title={trip.title} current="trips">
+        <span>{formatDay(trip.tripDate, "No date yet")}</span>
+        <span>{stops.length} {stops.length === 1 ? "stop" : "stops"}</span>
+      </Band>
+      <main className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-8 sm:px-10 lg:grid-cols-[240px_1fr_360px] lg:grid-rows-[auto_1fr] lg:items-start">
+        <section aria-labelledby="route" className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-1">
+          <Notes error={error} saved={saved} />
+          <div>
+            <h2 id="route" className={h2}>Route</h2>
+            <p className="mt-1 text-sm text-muted">Your saved destinations, in the order you&apos;ll ride to them.</p>
+          </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Stops on this trip</h2>
-        <p className="text-sm text-zinc-600">A stop is one of your saved destinations, placed on this trip in the order you&apos;ll visit it.</p>
-        {stops.length === 0 && <p className="text-zinc-600">No stops yet. Add the first one below.</p>}
-        {stops.length > 0 && <ol className="flex flex-col divide-y divide-zinc-300 rounded border border-zinc-300">
-          {stops.map((s, i) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-2 p-3">
-              <span className="font-medium">
-                Stop {i + 1}: <Link href={`/destinations/${s.destinationId}`} className="underline">{s.name}</Link>
-                {s.town && <span className="font-normal text-zinc-600"> · {s.town}</span>}
-                {s.isPrivate && <span className="ml-2 rounded bg-zinc-200 px-2 text-xs">Private</span>}
-              </span>
-              <span className="ml-auto flex gap-1">
-                {(["up", "down"] as const).map((direction) => (
-                  <form key={direction} action={moveStop}>
-                    <input type="hidden" name="tripId" value={trip.id} />
-                    <input type="hidden" name="stopId" value={s.id} />
-                    <input type="hidden" name="direction" value={direction} />
-                    <button
-                      type="submit"
-                      className={button}
-                      disabled={direction === "up" ? i === 0 : i === stops.length - 1}
-                      aria-label={`Move stop ${i + 1} ${direction}`}
-                    >
-                      {direction === "up" ? "↑" : "↓"}
-                    </button>
-                  </form>
-                ))}
-                <form action={removeStop}>
-                  <input type="hidden" name="tripId" value={trip.id} />
-                  <input type="hidden" name="stopId" value={s.id} />
-                  <button type="submit" className={button} aria-label={`Remove stop ${i + 1}`}>Remove</button>
-                </form>
-              </span>
-            </li>
-          ))}
-        </ol>}
-        {allDestinations.length === 0 ? (
-          <p>
-            <Link href="/destinations" className="underline">Add a destination</Link> first, then come back to add it as a stop.
-          </p>
-        ) : (
-          <form action={addStop} className="flex flex-wrap items-end gap-2">
+          {stops.length === 0 ? (
+            <p className="text-muted">No stops yet. Add the first one below.</p>
+          ) : (
+            <ol className="relative">
+              {stops.map((s, i) => (
+                <li key={s.id} className="relative grid grid-cols-[48px_1fr] gap-4 pb-6">
+                  {i < stops.length - 1 && <span aria-hidden="true" className="absolute top-6 bottom-0 left-[22px] w-1 bg-route" />}
+                  <span aria-hidden="true" className="z-[1] flex size-12 items-center justify-center rounded-full border-4 border-paper bg-route text-xl font-extrabold text-white tabular-nums">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 pt-1.5">
+                    <p className="text-xl leading-tight font-extrabold">
+                      <span className="sr-only">Stop {i + 1}: </span>
+                      <Link href={`/destinations/${s.destinationId}`} className="hover:underline">{s.name}</Link>
+                      {s.isPrivate && <PrivateTag />}
+                    </p>
+                    <p className="text-muted">
+                      {[s.town, sourceCount(s.destinationId) ? plural(sourceCount(s.destinationId), "source") : "No sources yet"].filter(Boolean).join(" · ")}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {(["up", "down"] as const).map((direction) => (
+                        <form key={direction} action={moveStop}>
+                          <input type="hidden" name="tripId" value={trip.id} />
+                          <input type="hidden" name="stopId" value={s.id} />
+                          <input type="hidden" name="direction" value={direction} />
+                          <button
+                            type="submit"
+                            className={`${button} w-11 px-0`}
+                            disabled={direction === "up" ? i === 0 : i === stops.length - 1}
+                            aria-label={`Move stop ${i + 1} ${direction}`}
+                          >
+                            <Icon name={direction} />
+                          </button>
+                        </form>
+                      ))}
+                      <form action={removeStop}>
+                        <input type="hidden" name="tripId" value={trip.id} />
+                        <input type="hidden" name="stopId" value={s.id} />
+                        <button type="submit" className={button} aria-label={`Remove stop ${i + 1}`}>
+                          <Icon name="remove" className="size-4" /> Remove
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {allDestinations.length === 0 ? (
+            <p>
+              <Link href="/destinations" className={link}>Add a destination</Link> first, then come back to add it as a stop.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <form action={addStop} className="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="tripId" value={trip.id} />
+                <label className={`${label} min-w-56 flex-1`}>
+                  Add a stop
+                  <select name="destinationId" required className={input} defaultValue="">
+                    <option value="" disabled>Choose a destination</option>
+                    {allDestinations.map((d) => (
+                      <option key={d.id} value={d.id}>{d.town ? `${d.name} (${d.town})` : d.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <button type="submit" className={primary}>Add stop</button>
+              </form>
+              <p className="text-sm">
+                Not in the list? <Link href="/destinations" className={link}>Save a new destination</Link>, then add it here.
+              </p>
+            </div>
+          )}
+
+
+        </section>
+
+        <aside aria-labelledby="sources" className="flex flex-col gap-4 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <h2 id="sources" className={h2}>Sources for these stops</h2>
+          {sources.length === 0 ? (
+            <p className="text-sm text-muted">None yet. Open a stop to add the links you checked for hours, rules or directions.</p>
+          ) : (
+            stopPlaces.map((s) => {
+              const mine = sources.filter((src) => src.destinationId === s.destinationId);
+              if (mine.length === 0) return null;
+              return (
+                <div key={s.destinationId} className={panel}>
+                  <h3 className="font-extrabold">{s.name}</h3>
+                  <ul className="mt-2 flex flex-col gap-3">
+                    {mine.map((src) => (
+                      <li key={src.id} className="text-sm">
+                        <SourceLink url={src.url} />
+                        {src.note && <p className="mt-0.5">{src.note}</p>}
+                        <p className="text-muted tabular-nums">Checked {formatDay(src.checkedOn)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })
+          )}
+          <form action={updateTrip} className={`${panel} flex flex-col gap-4`}>
+            <h2 className={h2}>Trip details</h2>
             <input type="hidden" name="tripId" value={trip.id} />
-            <label className={`${label} flex-1`}>
-              Add a stop
-              <select name="destinationId" required className={input} defaultValue="">
-                <option value="" disabled>Choose a destination</option>
-                {allDestinations.map((d) => (
-                  <option key={d.id} value={d.id}>{d.town ? `${d.name} (${d.town})` : d.name}</option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className={primary}>Add stop</button>
+            <label className={label}>Name<input name="title" required maxLength={200} defaultValue={trip.title} className={input} /></label>
+            <label className={label}>Date (optional)<input name="tripDate" type="date" defaultValue={trip.tripDate ?? ""} className={input} /></label>
+            <label className={label}>Notes<textarea name="notes" rows={5} maxLength={5000} defaultValue={trip.notes} className={`${input} max-w-[70ch]`} /></label>
+            <button type="submit" className={`${primary} self-start`}>Save trip</button>
           </form>
-        )}
-        {allDestinations.length > 0 && (
-          <p className="text-sm">
-            Not in the list? <Link href="/destinations" className="underline">Save a new destination</Link>, then add it here.
-          </p>
-        )}
-      </section>
+        </aside>
 
-      <form action={updateTrip} className="flex flex-col gap-3 rounded border border-zinc-300 p-4">
-        <h2 className="font-semibold">Trip details</h2>
-        <input type="hidden" name="tripId" value={trip.id} />
-        <label className={label}>Name<input name="title" required maxLength={200} defaultValue={trip.title} className={input} /></label>
-        <label className={label}>Date (optional)<input name="tripDate" type="date" defaultValue={trip.tripDate ?? ""} className={input} /></label>
-        <label className={label}>Notes<textarea name="notes" rows={4} maxLength={5000} defaultValue={trip.notes} className={input} /></label>
-        <button type="submit" className={primary}>Save trip</button>
-      </form>
+        <div className="lg:col-start-2 lg:row-start-2">
+          <DeleteForm action={deleteTrip} hidden={{ tripId: trip.id }} what="trip" />
+        </div>
 
-      <DeleteForm action={deleteTrip} hidden={{ tripId: trip.id }} what="trip" />
-    </main>
+        <nav aria-labelledby="all-trips" className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <h2 id="all-trips" className="mb-2 text-sm font-bold text-muted">All trips</h2>
+          <ul className="border-t border-rule">
+            {allTrips.map((t) => (
+              <li key={t.id} className="border-b border-rule">
+                <Link
+                  href={`/trips/${t.id}`}
+                  aria-current={t.id === trip.id ? "page" : undefined}
+                  className={`block py-2.5 hover:underline ${t.id === trip.id ? "font-extrabold" : "font-medium"}`}
+                >
+                  {t.title}
+                  <span className="block text-sm font-normal text-muted tabular-nums">{formatDay(t.tripDate)} · {plural(t.stops, "stop")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </main>
+    </>
   );
 }

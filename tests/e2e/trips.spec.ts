@@ -9,6 +9,7 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
 
   for (const name of [`Falls ${run}`, `Ledges ${run}`]) {
     await page.goto("/destinations");
+    await page.getByText("New destination").click();
     await page.getByLabel("Name").fill(name);
     await page.getByLabel("Town (optional)").fill("Peninsula");
     await page.getByRole("button", { name: "Save destination" }).click();
@@ -23,6 +24,8 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   const destinationUrl = page.url();
 
   await page.goto("/");
+  // the form starts open when there are no trips yet (a fresh CI database)
+  if (!(await page.getByLabel("Name").isVisible())) await page.getByText("New trip").click();
   await page.getByLabel("Name").fill(`Valley loop ${run}`);
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page.getByRole("heading", { name: `Valley loop ${run}` })).toBeVisible();
@@ -40,15 +43,23 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
 
   // the trip list shows its stops, and a stop links to its destination, which links back to the trip
   await page.getByRole("link", { name: "Trips" }).click();
-  await expect(page.getByText(`1. Ledges ${run}  →  2. Falls ${run}`)).toBeVisible();
+  const tripRow = page.getByRole("link", { name: `Valley loop ${run}` });
+  await expect(tripRow.getByRole("listitem")).toHaveText([`1Ledges ${run}`, `2Falls ${run}`]);
   await page.getByRole("link", { name: `Valley loop ${run}` }).click();
   await page.getByRole("link", { name: `Ledges ${run}` }).click();
   await expect(page.getByRole("heading", { name: "On these trips" })).toBeVisible();
   await expect(page.getByRole("link", { name: `Valley loop ${run}` })).toBeVisible();
 
+  // destinations are grouped under their trip; the newest group starts open
+  await page.getByRole("link", { name: "Destinations" }).click();
+  const group = page.locator("details", { hasText: `Valley loop ${run}` });
+  await expect(group.getByRole("link", { name: `Falls ${run}` })).toBeVisible();
+  await group.getByText(`Valley loop ${run}`).click(); // close it
+  await expect(group.getByRole("link", { name: `Falls ${run}` })).toBeHidden();
+
   // signed out, the same pages send you to login
   await page.context().clearCookies();
-  for (const url of [tripUrl, destinationUrl, "/destinations"]) {
+  for (const url of [tripUrl, destinationUrl, "/destinations", "/specs"]) {
     await page.goto(url);
     await expect(page).toHaveURL(/\/login$/);
   }

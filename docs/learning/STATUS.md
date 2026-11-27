@@ -1,7 +1,7 @@
 # STATUS
 
-**Current milestone:** 3a (trips and destinations) is built and in a PR, waiting for the iPhone check. Milestone 2 is done.
-**Last verified commit:** main `e3e22de` (password prompt fix, merged 2026-11-24)
+**Current milestone:** 3b (look and feel) is built and in a PR, waiting for the iPhone check. 3a is merged (PR 6).
+**Last verified commit:** main `9cadb7d` (Milestone 3a, merged 2026-11-26)
 **App code:** login and sessions, trips with ordered stops, destinations with sources and a private flag
 
 ## Milestone 0–1 (done 2026-11-24)
@@ -33,7 +33,7 @@ Reworded the wrong-password message and updated the browser test (PR 4, CI green
 ## Security follow-up
 `npm run owner:password` used to show the password on screen while typing. Fixed in PR 5 (merged 2026-11-24).
 
-## Milestone 3a: trips and destinations (in a PR)
+## Milestone 3a: trips and destinations (done, PR 6)
 - [x] Create, edit and delete trips. Delete needs a confirm box and takes the trip's stops with it.
 - [x] Ordered stops: add from saved destinations, move up/down, remove. Positions can have gaps; pages number them 1, 2, 3.
 - [x] Destinations with town, optional coordinates (both or neither) and a private flag. Can't be deleted while a trip uses it.
@@ -45,7 +45,17 @@ Reworded the wrong-password message and updated the browser test (PR 4, CI green
   - Trips list shows each trip's stops. Each stop links to its destination, a destination lists the trips it's on, and every page has a Trips | Destinations menu.
   - Private places now stay out of exports only. AI may read every record (owner decision).
   - Date box no longer pokes out of its card on iPhone Safari.
-- [ ] Owner re-checks the fixes on the iPhone.
+- [x] Owner re-checked the fixes on the iPhone (2026-11-26).
 
-## Next: Milestone 3b, look and feel
-Pick the app's font and style (impeccable), and add the export-spec card on trip creation. Take the TikTok/Instagram/YouTube numbers from official pages.
+## Milestone 3b: look and feel (in a PR)
+- [x] Owner picked a style on the impeccable decision page: **Valley Park Brochure** (black title band, warm paper, red numbered route line, Public Sans). Direction brief: `.impeccable/surfaces/`. Product record: `PRODUCT.md`.
+- [x] Applied to every page, laptop first (3 columns on the trip page), one column on the phone. Drawn icons, friendly dates, themed focus and selection.
+- [x] Export-spec card beside New trip, with a source link per line and a checked date (`src/lib/export-specs.ts`). Read from the official TikTok, Instagram and YouTube help pages on 2026-11-26. TikTok photo limits only appear in its developer docs, and the card says so. Instagram lists no Reel length, so none is shown.
+- [x] Tests: 42 unit/integration, 2 browser tests, lint, typecheck, design detector clean.
+- [x] Owner feedback (2026-11-26), same PR: Sign out removed (single owner; the logout route stays, unused). Export specs moved off the Trips page to `/specs` (not in the menu). Destinations grouped by trip, A to Z, in collapsible sections, with a small "New destination" button on top. "Northeast Ohio" dropped from the Trips page. Trips page now matches: a small "New trip" button at the top opens the form, trips listed below.
+- [x] GitHub repo set to merge commits only (squash and rebase off), so each feature keeps its individual commits on main.
+- [x] `npm run dev:lan` added: a live-reloading server for phone tests, so no restart after each change.
+- [ ] Owner checks it on the iPhone.
+- [ ] End of Milestone 3: visual explainer, quiz (logged in QUIZ-ANSWERS.md), hands-on fix.
+
+Owner notes for later (2026-11-26): a route map on the trip page (for example Google Maps) as an in-field guide, and maybe a road-sign yellow accent. Both are in OPEN-QUESTIONS.md; neither is built.

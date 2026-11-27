@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { formatDay } from "@/lib/dates";
 import { day, httpUrl, id, InvalidInput, number, text } from "@/lib/form";
+
+describe("formatDay", () => {
+  it("shows a friendly date that doesn't shift a day in Ohio's time zone", () => {
+    expect(formatDay("2026-11-28")).toBe("Sat, Nov 28, 2026");
+    expect(formatDay(null)).toBe("No date");
+  });
+});
 
 const f = (fields: Record<string, string>) => {
   const form = new FormData();
