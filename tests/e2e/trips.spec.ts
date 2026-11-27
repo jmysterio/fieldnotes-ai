@@ -24,6 +24,8 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   const destinationUrl = page.url();
 
   await page.goto("/");
+  // the form starts open when there are no trips yet (a fresh CI database)
+  if (!(await page.getByLabel("Name").isVisible())) await page.getByText("New trip").click();
   await page.getByLabel("Name").fill(`Valley loop ${run}`);
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page.getByRole("heading", { name: `Valley loop ${run}` })).toBeVisible();

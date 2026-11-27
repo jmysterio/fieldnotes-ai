@@ -1,7 +1,7 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { createTrip } from "@/app/actions";
-import { Band, h2, input, label, Notes, panel, primary } from "@/app/ui";
+import { Band, button, Icon, input, label, Notes, panel, primary } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -26,11 +26,24 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <Band title="Trips" current="trips">
         <span>{list.length} {list.length === 1 ? "trip" : "trips"}</span>
       </Band>
-      <main className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-8 sm:px-10 lg:grid-cols-[1fr_380px]">
-        <div className="flex flex-col gap-6">
+      <main className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-10">
+        <div className="flex max-w-4xl flex-col gap-6">
           <Notes error={error} saved={saved} />
+
+          {/* open after a rejected save (or with no trips yet), so the form is right there */}
+          <details open={!!error || list.length === 0}>
+            <summary className={`${button} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+              <Icon name="plus" className="size-4" /> New trip
+            </summary>
+            <form action={createTrip} className={`${panel} mt-3 flex max-w-xl flex-col gap-4`}>
+              <label className={label}>Name<input name="title" required maxLength={200} placeholder="Cuyahoga Valley loop" className={input} /></label>
+              <label className={label}>Date (optional)<input name="tripDate" type="date" className={input} /></label>
+              <button type="submit" className={primary}>Create trip</button>
+            </form>
+          </details>
+
           {list.length === 0 ? (
-            <p className="text-muted">No trips yet. Create your first one with the form.</p>
+            <p className="text-muted">No trips yet. Create your first one above.</p>
           ) : (
             <ul className="border-t border-rule">
               {list.map((t) => {
@@ -62,15 +75,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </ul>
           )}
         </div>
-
-        <aside className="flex flex-col gap-6">
-          <form action={createTrip} className={`${panel} flex flex-col gap-4`}>
-            <h2 className={h2}>New trip</h2>
-            <label className={label}>Name<input name="title" required maxLength={200} placeholder="Cuyahoga Valley loop" className={input} /></label>
-            <label className={label}>Date (optional)<input name="tripDate" type="date" className={input} /></label>
-            <button type="submit" className={primary}>Create trip</button>
-          </form>
-        </aside>
       </main>
     </>
   );

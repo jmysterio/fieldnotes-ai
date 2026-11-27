@@ -52,7 +52,7 @@ Reworded the wrong-password message and updated the browser test (PR 4, CI green
 - [x] Applied to every page, laptop first (3 columns on the trip page), one column on the phone. Drawn icons, friendly dates, themed focus and selection.
 - [x] Export-spec card beside New trip, with a source link per line and a checked date (`src/lib/export-specs.ts`). Read from the official TikTok, Instagram and YouTube help pages on 2026-11-26. TikTok photo limits only appear in its developer docs, and the card says so. Instagram lists no Reel length, so none is shown.
 - [x] Tests: 42 unit/integration, 2 browser tests, lint, typecheck, design detector clean.
-- [x] Owner feedback (2026-11-26), same PR: Sign out removed (single owner; the logout route stays, unused). Export specs moved off the Trips page to `/specs` (not in the menu). Destinations grouped by trip, A to Z, in collapsible sections, with a small "New destination" button on top. "Northeast Ohio" dropped from the Trips page.
+- [x] Owner feedback (2026-11-26), same PR: Sign out removed (single owner; the logout route stays, unused). Export specs moved off the Trips page to `/specs` (not in the menu). Destinations grouped by trip, A to Z, in collapsible sections, with a small "New destination" button on top. "Northeast Ohio" dropped from the Trips page. Trips page now matches: a small "New trip" button at the top opens the form, trips listed below.
 - [x] GitHub repo set to merge commits only (squash and rebase off), so each feature keeps its individual commits on main.
 - [x] `npm run dev:lan` added: a live-reloading server for phone tests, so no restart after each change.
 - [ ] Owner checks it on the iPhone.
