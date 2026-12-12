@@ -9,7 +9,7 @@ Soft date, depends on the weather. **The whole app is built by then, phases in t
 
 - [x] C1. Owner checks the 3b PR on the iPhone, and it merges. *Merged as PR 7 on 2026-11-27; owner's iPhone check confirmed 2026-12-12.*
 - [ ] C2. Owner runs the Google Maps route test (`docs/decisions.md`). Pass: the phone keeps the planned back roads.
-- [ ] C3. A trip saves a Google Maps route link, and tapping it on the iPhone opens the route in the Google Maps app.
+- [ ] C3. A trip saves a Google Maps route link, and tapping it on the iPhone opens the route in the Google Maps app. *Partial: the link saves and shows as an Open route button (integration test in `tests/integration/trip-actions.test.ts`, e2e in `tests/e2e/trips.spec.ts`, 2026-12-12). Waiting on the owner's iPhone tap test.*
 - [ ] C4. The iPhone opens the app over Tailscale on cell data, off home Wi-Fi (ADR-0004).
 - [ ] C5. The laptop stays awake at home for a ride of a few hours (Windows sleep and lid settings checked).
 - [ ] C6. A nightly backup lands in Input Data, and one restore into a test database works. *Partial: `npm run db:restore-drill` passed on 2026-12-12 (backup in Input Data, all 5 tables' row counts matched after restore). The nightly schedule is not set up yet.*

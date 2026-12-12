@@ -32,6 +32,12 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   await expect(page.getByRole("status")).toHaveText(/Trip created/);
   const tripUrl = page.url();
 
+  // a saved route link becomes the Open route button
+  await expect(page.getByText("No route link yet")).toBeVisible();
+  await page.getByLabel("Google Maps route link (optional)").fill("https://maps.app.goo.gl/e2eExample");
+  await page.getByRole("button", { name: "Save trip" }).click();
+  await expect(page.getByRole("link", { name: "Open route" })).toHaveAttribute("href", "https://maps.app.goo.gl/e2eExample");
+
   for (const [i, name] of [`Falls ${run}`, `Ledges ${run}`].entries()) {
     await page.getByLabel("Add a stop").selectOption({ label: `${name} (Peninsula)` });
     await page.getByRole("button", { name: "Add stop" }).click();
