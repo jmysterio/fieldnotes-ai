@@ -2,6 +2,17 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: How Tailscale phone access is built (C4)
+
+**Decided (owner):** build Tailscale access tonight. The only laptop change is `tailscale serve --https=8443` pointing at the app. Never Funnel.
+
+**Assumed (change if wrong):**
+- Port 8443, because the tailnet address's 443 already serves another app. That entry was checked before and after, and it's unchanged.
+- `npm run start:tailnet` listens on 127.0.0.1 only, so the app is no longer open to the whole home Wi-Fi. `start:lan` stays as a fallback until the owner's cell-data test passes, then it can go.
+- No login code change was needed. The probe on 2026-12-12 showed that `tailscale serve` keeps the browser's `Host` header and overwrites `X-Forwarded-Proto/Host/For` itself. Next reads the forwarded proto, so the cookie is `Secure` over Tailscale and stays non-Secure on plain-HTTP Wi-Fi. A regression test covers both.
+- Tailscale also sends `Tailscale-User-*` identity headers. The app ignores them and keeps its own password login.
+- Left out: starting the app automatically at sign-in, and the lid and sleep settings (C5).
+
 ## 2026-12-12: Phone checks use the production build
 
 **Decided (owner):** the owner's iPhone checks of a PR or release run on the production build (`npm run build && npm run start:lan`), not on `npm run dev:lan`.

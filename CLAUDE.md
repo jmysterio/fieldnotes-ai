@@ -1,13 +1,13 @@
 # XR Fieldbook — instructions for Claude
 
-Personal trip, photo and story journal for motorcycle exploration in Northeast Ohio. One owner. Runs on the owner's Windows laptop, used from an iPhone over Tailscale (ADR-0004; home Wi-Fi until that is built). Repo slug `fieldnotes-ai` (product name not cleared yet).
+Personal trip, photo and story journal for motorcycle exploration in Northeast Ohio. One owner. Runs on the owner's Windows laptop, used from an iPhone over Tailscale (ADR-0004; the home Wi-Fi scripts stay as a fallback until the owner's cell-data test passes). Repo slug `fieldnotes-ai` (product name not cleared yet).
 
 **Read first, every session:** `PHILOSOPHY.md` → `docs/learning/STATUS.md` → `docs/architecture/ARCHITECTURE.md`. Big decisions live in `docs/adr/`, smaller ones in `docs/decisions.md` (newest first), and the full spec is in `docs/product/PROJECT-SPECIFICATION.md`. Keep v1 to the slice in PHILOSOPHY.md. Vision items wait for their phase.
 **UI work:** read `PRODUCT.md` and `DESIGN.md` (Valley Park Brochure: black band, warm paper, route red only on the route) and the brief in `.impeccable/surfaces/` first. This project's design file wins over the global dark-first design taste (owner, 2026-12-12).
 
 ## Commands
-- `npm run dev:lan`: live-reloading server for laptop and iPhone on home Wi-Fi (today http://<laptop Wi-Fi IP>:3000; after ADR-0004, the laptop's Tailscale address). Use it while Claude builds; edits show on a page refresh, no restart. Not for the owner's phone checks (see Phone checks). Claude can start it with the `app-lan` config in `.claude/launch.json`.
-- `npm run build && npm run start:lan`: the production build. Use it for every owner phone check of a PR or release. It doesn't reload on edits: stop it, rebuild from the branch being checked, and start it again.
+- `npm run dev:lan`: live-reloading server for laptop and iPhone on home Wi-Fi (http://<laptop Wi-Fi IP>:3000). Use it while Claude builds; edits show on a page refresh, no restart. Not for the owner's phone checks (see Phone checks). Claude can start it with the `app-lan` config in `.claude/launch.json`.
+- `npm run build && npm run start:tailnet`: the production build, listening on the laptop only (127.0.0.1:3000). The phone reaches it at `https://<laptop>.<tailnet>.ts.net:8443` through `tailscale serve` (README, Phone access). Use it for every owner phone check of a PR or release. It doesn't reload on edits: stop it, rebuild from the branch being checked, and start it again. `npm run start:lan` is the same build on the home Wi-Fi, kept as a fallback.
 - `npm test`: Vitest unit and integration tests (always against `TEST_DATABASE_URL`). `npm run e2e`: Playwright, needs `npm run build` first.
 - `npm run lint`, `npm run typecheck`
 - `npm run db:generate` after changing `src/lib/db/schema.ts`, then `npm run db:migrate` and `npm run db:migrate:test`
@@ -24,7 +24,7 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 - Update `docs/learning/STATUS.md` at the end of each phase. Never claim tests, CI, backup, restore or deploy succeeded without evidence.
 
 ## Phone checks
-This app runs on the iPhone, so the global phone-apps guide applies. After every visual change: open it at 393 px in the Claude browser, review it against `DESIGN.md`, fix what you find, then give the owner a QR code to the running app (the Tailscale address once ADR-0004 is built). Never make the owner type a URL.
+This app runs on the iPhone, so the global phone-apps guide applies. After every visual change: open it at 393 px in the Claude browser, review it against `DESIGN.md`, fix what you find, then give the owner a QR code to the running app's Tailscale address (`tailscale serve status` shows it). The Claude browser blocks scripts on the `ts.net` address, so do the 393 px check on `http://localhost:3000`, which is the same build. Never make the owner type a URL.
 
 **The owner's phone checks run on the production build, never the dev server (owner, 2026-12-12).** The dev server once got stuck reloading about 4 times a second, which reloaded the phone mid-sign-in (`docs/decisions.md`). If the dev server loops like that while building, stop it, delete the `.next\dev` folder (its cache), and start it again (not yet tried).
 

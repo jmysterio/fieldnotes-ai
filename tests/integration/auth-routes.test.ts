@@ -88,6 +88,23 @@ describe("login and logout", () => {
     expect(res.status).toBe(403);
   });
 
+  // `tailscale serve` keeps the Host header (with its :8443 port) and tells Next the browser used https.
+  it("signs in behind tailscale serve with a Secure cookie, and still blocks other sites there", async () => {
+    const ts = "laptop.tailnet.ts.net:8443";
+    const viaTailscale = (origin: string) => {
+      const body = new FormData();
+      body.set("password", PASSWORD);
+      return new NextRequest(`https://${ts}/api/login`, { method: "POST", body, headers: { host: ts, origin } });
+    };
+    const res = await login(viaTailscale(`https://${ts}`));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("set-cookie")).toMatch(/; Secure/i);
+    expect((await login(viaTailscale("https://evil.example"))).status).toBe(403);
+    expect((await login(viaTailscale("https://laptop.tailnet.ts.net"))).status).toBe(403); // same name, wrong port
+    // plain-http home Wi-Fi fallback keeps a non-Secure cookie, or the browser would drop it
+    expect((await login(loginRequest(PASSWORD))).headers.get("set-cookie")).not.toMatch(/; Secure/i);
+  });
+
   it("locks login after 5 wrong passwords, even for the right one", async () => {
     for (let i = 0; i < 5; i++) await login(loginRequest("wrong"));
     const res = await login(loginRequest(PASSWORD));

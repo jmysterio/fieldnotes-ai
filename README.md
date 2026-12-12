@@ -8,6 +8,16 @@ Trips, images and stories worth keeping. A private trip, photo and story journal
 
 Built so far: owner login, trips with ordered stops and a route link, destinations with sources and a private flag, and a database backup. Next target: April 1, 2027 (see STATUS).
 
+## Phone access (Tailscale)
+
+The iPhone reaches the app over Tailscale at `https://<laptop>.<tailnet>.ts.net:8443`, on Wi-Fi or cell data. Only devices signed in to your tailnet can open it.
+
+- **One-time setup (done 2026-12-12):** `tailscale serve --bg --https=8443 http://127.0.0.1:3000`. Check it with `tailscale serve status`. The 443 entry belongs to another app; leave it alone.
+- **Run:** `npm run build`, then `npm run start:tailnet`. The app listens on the laptop only, so the home Wi-Fi can't reach it directly.
+- **Fallback:** `npm run start:lan` serves the same build on the home Wi-Fi at `http://<laptop Wi-Fi IP>:3000`.
+- **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and `npm run start:tailnet` is running.
+- **Roll back:** `tailscale serve --https=8443 off`, then use `start:lan`.
+
 ## Backups
 
 `npm run db:backup` saves one copy of the database to `Documents\Input Data\XRFieldbook\backups\` as `fieldbook-<date>_<time>.dump` and keeps the newest 14. It writes a `.tmp` file, checks that it reads back, and only then renames it, so a failed run leaves nothing half-written. Override the folder with `BACKUP_DIR` and the Postgres tools folder with `PG_BIN` (default `C:\Program Files\PostgreSQL\18\bin`).
