@@ -12,7 +12,7 @@ Built so far: owner login, trips with ordered stops, and destinations with sourc
 
 `npm run db:backup` saves one copy of the database to `Documents\Input Data\XRFieldbook\backups\` as `fieldbook-<date>_<time>.dump` and keeps the newest 14. It writes a `.tmp` file, checks that it reads back, and only then renames it, so a failed run leaves nothing half-written. Override the folder with `BACKUP_DIR` and the Postgres tools folder with `PG_BIN` (default `C:\Program Files\PostgreSQL\18\bin`).
 
-**Check it works:** `npm run db:restore-drill` makes a backup, restores it into the test database, prints each table's row count next to the live count, and then empties the test tables. It ends with `Restore drill passed.` or exits with an error.
+**Check it works:** `npm run db:restore-drill` makes a backup, restores it into the test database, prints each table's row count next to the live count, and then empties the test tables. It ends with `Restore drill passed.` or exits with an error. The drill also makes the test database's tables match the live ones, so on a branch with a new migration, run `npm run db:migrate:test` afterward.
 
 **Tell it's broken:** the newest file in the backups folder is more than a day old, or the scheduled task's "Last Run Result" in Task Scheduler is not `0x0`.
 
