@@ -12,6 +12,8 @@ export const trips = pgTable("trips", {
   title: text("title").notNull(),
   tripDate: date("trip_date"),
   notes: text("notes").notNull().default(""),
+  // A link from Google Maps' Share button (or another route app); "" when there's none.
+  routeUrl: text("route_url").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

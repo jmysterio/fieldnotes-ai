@@ -2,6 +2,16 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: Route link on a trip
+
+**Decided (owner):** each trip saves a route link that opens on the iPhone (C3).
+
+**Assumed (change if wrong):**
+- One optional link per trip, pasted from Google Maps' Share button. It's stored as `""` when empty, like notes.
+- Any `http` or `https` link is accepted, so a Kurviger or REVER link works too if Google fails the route test (C2). Anything else, such as `javascript:`, is refused on the server. Links can be up to 2,000 characters.
+- The button says "Open route", not "Open in Google Maps", so it stays true whichever app the link belongs to.
+- The live database got the new column (migration `0002_trip_route_link`) right after a fresh backup. Rollback: the old code ignores the column, so going back needs no database change.
+
 ## 2026-12-12: How the nightly backup works
 
 **Decided (owner):** build the backup (C6) before the route link (C3), because the route link changes the database and a backup comes first.

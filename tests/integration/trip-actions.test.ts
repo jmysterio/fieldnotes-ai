@@ -96,6 +96,21 @@ describe("trips", () => {
   it("a junk id comes back as an error, not a crash", async () => {
     expect(await redirectOf(actions.updateTrip(form({ tripId: "1 or 1=1", title: "x" })))).toBe("/?error=tripId");
   });
+
+  it("saves a route link, refuses a script link, and clears it when emptied", async () => {
+    const tripId = await newTrip();
+    const route = "https://maps.app.goo.gl/AbC123";
+    const save = (routeUrl: string) => redirectOf(actions.updateTrip(form({ tripId, title: "Loop", routeUrl })));
+    const saved = async () => (await db.select().from(trips))[0].routeUrl;
+
+    expect(await save(` ${route} `)).toBe(`/trips/${tripId}?saved=tripSaved`);
+    expect(await saved()).toBe(route);
+    expect(await save("javascript:alert(1)")).toBe(`/trips/${tripId}?error=routeUrl`);
+    expect(await save(`https://maps.google.com/?q=${"x".repeat(2000)}`)).toBe(`/trips/${tripId}?error=routeUrl`);
+    expect(await saved()).toBe(route);
+    await save("");
+    expect(await saved()).toBe("");
+  });
 });
 
 describe("stops", () => {

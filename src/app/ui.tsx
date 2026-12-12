@@ -77,6 +77,7 @@ const MESSAGES: Record<string, string> = {
   title: "Give the trip a name (up to 200 characters).",
   tripDate: "Pick a real date, or leave it empty.",
   notes: "Notes can be up to 5,000 characters.",
+  routeUrl: "Paste the full route link, starting with https:// (up to 2,000 characters), or leave it empty.",
   confirm: "Tick the box to confirm the delete.",
   destinationId: "Pick a destination from the list.",
   tripId: "That trip wasn't found. Go back and try again.",
