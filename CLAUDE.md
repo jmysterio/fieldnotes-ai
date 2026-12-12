@@ -36,7 +36,7 @@ This app runs on the iPhone, so the global phone-apps guide applies. After every
 
 ## Data and privacy rules (critical)
 - Real media and the DB live in `%USERPROFILE%\XRFieldbookData\`, **never in the repo or `public/`**. Tests use sanitized fixtures only. Don't open the owner's real photos.
-- Backups: `npm run db:backup` dumps the database to `Documents\Input Data\XRFieldbook\backups\` and keeps the newest 14 (README has run, check and restore steps). Input Data is never pulled into the repo.
+- Backups: `npm run db:backup` dumps the database to `Documents\Input Data\XRFieldbook\backups\` and keeps the newest 14. The Windows task "XR Fieldbook nightly backup" runs it at 3 a.m. (README has run, check and restore steps). Input Data is never pulled into the repo.
 - Originals are write-once. Derivatives never overwrite them.
 - Raw EXIF, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
 - Every page, route, server action and media read checks the login first (`requireOwner()` / `denyUnlessOwner()`; server actions go through `act()` in `src/app/actions.ts`). Every new one gets a signed-out test.

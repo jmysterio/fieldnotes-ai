@@ -31,7 +31,7 @@ Smaller decisions made while working with Claude, newest first. Big ones get an 
 - The restore drill restores into the test database, then empties its tables. The app's database account can't create a separate database, and the test database is throwaway anyway.
 - Backups include the sessions table. It holds only hashes of login tokens, so a copied backup can't be used to sign in.
 - No encryption. The backups hold everything in the database, private destinations and their coordinates included, so they go wherever the Input Data folder goes.
-- Windows Task Scheduler runs `node scripts/backup.mts` nightly from the repo folder, only while the owner is signed in, and catches up after a missed run. The task needs the owner's OK before it's created.
+- Windows Task Scheduler runs `node scripts/backup.mts` at 3 a.m. from the repo folder, only while the owner is signed in, also on battery, and catches up after a missed run. The owner OK'd it on 2026-12-12 and it's named "XR Fieldbook nightly backup". It runs whatever is checked out in the repo folder, so a branch without `scripts/backup.mts` makes that night's run fail.
 
 ## 2026-12-12: Release branches
 
