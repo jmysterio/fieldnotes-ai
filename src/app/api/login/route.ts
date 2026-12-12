@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   res.cookies.set(SESSION_COOKIE, await createSession(), {
     httpOnly: true,
     sameSite: "strict",
-    secure: req.nextUrl.protocol === "https:", // home LAN is plain HTTP for now
+    secure: req.nextUrl.protocol === "https:", // https behind tailscale serve (Next reads its X-Forwarded-Proto); plain HTTP on the home Wi-Fi fallback
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });

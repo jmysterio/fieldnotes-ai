@@ -15,7 +15,7 @@ export async function requireOwner(): Promise<void> {
   if (!(await isOwnerSession(token))) redirect("/login");
 }
 
-/** 303 redirect with a relative Location: behind `next start -H 0.0.0.0`, req.url says 0.0.0.0, which a phone can't reach. */
+/** 303 redirect with a relative Location, so the phone stays on whatever address it used (Tailscale or home Wi-Fi). */
 export const seeOther = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
 
 /** Blocks form posts from other sites. Browsers always send Origin on POST. */

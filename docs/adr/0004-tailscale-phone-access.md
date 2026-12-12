@@ -1,6 +1,6 @@
 # ADR-0004: Phone access over Tailscale
 
-**Status:** Accepted · 2026-12-12 (owner). Not built yet. Amends [ADR-0001](0001-local-first-operating-model.md).
+**Status:** Accepted · 2026-12-12 (owner). Built 2026-12-12, waiting on the owner's cell-data test (STATUS C4). Amends [ADR-0001](0001-local-first-operating-model.md).
 
 ## Context
 The owner plans trips at the laptop. Out on a ride, the phone only needs the trip page and its Google Maps route link, plus maybe a quick save (stop visited, new location). Today the app only works on home Wi-Fi. The global default for phone apps is Tailscale, which worked well for Kaizen. MagicDNS and HTTPS certificates are already on in the owner's tailnet. Rides last a few hours, and the owner already leaves the laptop on.
@@ -19,5 +19,5 @@ The owner plans trips at the laptop. Out on a ride, the phone only needs the tri
 - The trip page works anywhere the phone has signal, as long as the laptop is on.
 - Laptop off, asleep or offline means no app on the ride. Accepted. Windows sleep and lid settings must be checked (STATUS C5).
 - https gives the phone a secure context, which later features (camera, install to Home Screen) need.
-- The login's same-site check compares the `Origin` header, so the Tailscale address must be allowed. The session cookie can become `Secure`.
+- The login's same-site check compares the `Origin` header with the `Host` header. `tailscale serve` keeps the browser's `Host` (with the `:8443` port), so no change was needed. It also sets `X-Forwarded-Proto: https` and overwrites any forwarded headers a client sends, so Next sees https and the session cookie is `Secure`. Tested on 2026-12-12.
 - Tailscale must be connected on the iPhone. The phone check QR code points at the Tailscale address.
