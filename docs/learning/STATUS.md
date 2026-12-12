@@ -12,7 +12,7 @@ Soft date, depends on the weather. **The whole app is built by then, phases in t
 - [ ] C3. A trip saves a Google Maps route link, and tapping it on the iPhone opens the route in the Google Maps app.
 - [ ] C4. The iPhone opens the app over Tailscale on cell data, off home Wi-Fi (ADR-0004).
 - [ ] C5. The laptop stays awake at home for a ride of a few hours (Windows sleep and lid settings checked).
-- [ ] C6. A nightly backup lands in Input Data, and one restore into a test database works.
+- [ ] C6. A nightly backup lands in Input Data, and one restore into a test database works. *Partial: `npm run db:restore-drill` passed on 2026-12-12 (backup in Input Data, all 5 tables' row counts matched after restore). The nightly schedule is not set up yet.*
 - [ ] C7. The phone's trip page shows an embedded route map that opens Google Maps. Blocked until the owner finishes the manual Google key setup (`docs/decisions.md`).
 - [ ] C8. Photos: upload, thumbnails, labels per stop. The shot list shows on each stop's phone page.
 - [ ] C9. AI post drafts from destination research and after-ride notes, following the humanizer style guide. The test set passes.
