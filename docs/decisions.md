@@ -1,0 +1,147 @@
+# Decisions
+
+Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
+
+## 2026-12-12: Editing tools research session (Adobe and ArtCraft)
+
+**Decided (owner):** add a session to try out what Claude can do with the owner's Adobe account (Lightroom, Photoshop, Bridge, Firefly and others), and find which features help the channel most. The same session tries the ArtCraft video editor on the laptop, which the owner hasn't used yet. No build work. It's practice on real photos and clips.
+
+**Assumed (change if wrong):**
+- When: January, before the photos phase, so what it finds can shape the photo and edit steps before the March dress rehearsal.
+- Likely first tries: cropping one photo set to the carousel sizes, reframing horizontal footage to vertical, a highlight reel from GoPro footage, cleaning up speech over wind and engine noise, and a thumbnail template in Adobe Express.
+- Claude works through Adobe's online services, not by driving the desktop apps on the laptop. Claude can't control ArtCraft, so that part is hands-on by the owner.
+- Cut the same GoPro clip in each candidate editor, so the editor choice comes from a side-by-side test.
+- Check first that it's the right ArtCraft: several unrelated products use the name. A quick look found its editor called FilmCraft. Not verified yet.
+
+**Still open:** the video editor for the long YouTube cut: Premiere again, Artcraft, or something new.
+
+## 2026-12-12: Posts board design
+
+**Decided (owner):**
+- **A board of trips, like a second app inside the app:** the after-ride side, for tracking editing and posting. Planned trips stay off it.
+- **4 columns, in this order:** Trip completed → Editing → Ready to post → Posted. Names may change later.
+- **One card per trip** with a thumbnail: the first photo added to the trip, picked automatically. No option to change it. It's only there as a reminder of which trip it is.
+- **Cards move both ways:** drag and drop on the laptop, and automatically from the checklists. When you drag a card past unfinished work, a small warning badge shows (for example "3 edits left") instead of blocking the move.
+- **Laptop for all editing.** On the iPhone, the board is view only.
+- **Same look as the rest of the app:** the Valley Park Brochure colors, type and patterns from `DESIGN.md`. No separate style.
+
+**Assumed (change if wrong):**
+- Auto-moves: ticking the first edit moves the card from Trip completed to Editing, ticking the last edit moves it to Ready to post, and ticking the last upload box moves it to Posted.
+- The app keeps a small copy of the thumbnail in its data folder (`XRFieldbookData`), never in the repo, so the board loads even when the SSD with the full files isn't plugged in.
+- Clicking a card opens the trip's edit and upload checklists.
+
+## 2026-12-12: Where files and backups live
+
+**Decided (owner):**
+- **Raw photos and videos** stay on the owner's external SSDs, the way they always have.
+- **Finished posts** get backed up to Google Drive.
+- **A new Gmail account just for this project** (not made yet).
+- **No other backups for now.** The database and its nightly backup both stay on the laptop until the homelab exists. The owner accepts that one dead laptop drive loses the app's data (trips, notes, drafts), though not the raw media or the finished posts.
+
+**Assumed (change if wrong):**
+- The new Gmail account also owns the Google Cloud project for the Maps key, keeping project billing separate from personal accounts.
+- Before real photos come in (January), Claude Code gets deny rules for the SSD drive letters, so it can never open the owner's raw media (already in OPEN-QUESTIONS).
+
+## 2026-12-12: The whole app is done by April 1
+
+**Decided (owner):** keep the phases in their planned order, but have the whole app built by April 1, 2027, so it gets a full test run before the first real trip. This replaces the earlier, smaller "ready for April" (trips on the laptop and phone over Tailscale). Anything below that says "after April" now means "next in line, still before April 1."
+
+**Assumed (change if wrong):**
+- "The whole app" means everything planned today: the April core (Tailscale, route link, map, backup), photos, the shot list, the AI post drafts with their test set, the export, and the posts dashboard. The rest of the vision in PHILOSOPHY.md (video concepts, content calendar, performance tracking, publishing) stays after April.
+- Rough schedule, about 16 weeks:
+  - **December:** merge 3b, Tailscale, the route link and map, nightly backup.
+  - **January:** photos (upload, thumbnails, labels per stop), the shot list.
+  - **February:** AI post drafts, the humanizer style guide, the test set.
+  - **March, first half:** the edit checklist, the posts dashboard, the share-sheet test.
+  - **March, second half:** a full dress rehearsal with a fake trip, and fixes.
+- **Owner time (owner, 2026-12-12):** about 2–4 hours a week, in build mode. Learning only when the owner asks a specific question.
+- **Weekly rhythm (assumed):** Claude builds between sessions and lines up one ready PR a week. The owner's hours go to the iPhone check, the PR OK, and any by-hand step (route test, Google key, share-sheet test, Tailscale on cell data). Fewer, bigger PRs, so nothing sits waiting the way 3b has since 2026-11-26.
+- If it runs behind, the dashboard's nice-to-haves go first, never the backup or the safety rules. The owner decides what gets cut.
+
+## 2026-12-12: Posts dashboard (next after the April core)
+
+**Decided (owner):**
+- **Manual posting.** The owner uploads every post by hand. The app organizes the posts, it doesn't publish them.
+- **Where each platform gets posted:** edit everything on the laptop. TikTok and Instagram get posted from the iPhone, YouTube from the laptop.
+- **Every trip gets the same post package, 7 pieces:**
+
+| # | Piece | Shape and size | Notes |
+|---|---|---|---|
+| 1 | YouTube video, about 10 min | 16:9, 1920 × 1080 (or 3840 × 2160) | Plus a 16:9 thumbnail, a title and a description |
+| 2 | YouTube Short #1 | Vertical 9:16, 1080 × 1920, up to 3 min | |
+| 3 | YouTube Short #2 (optional) | Same as #2 | |
+| 4 | TikTok video | 9:16, 1080 × 1920 | Almost the same cut as #5. Only the formatting changes |
+| 5 | Instagram Reel | 9:16, 1080 × 1920 | Plus a 420 × 654 cover |
+| 6 | TikTok photo carousel | Not in the saved specs yet (see OPEN-QUESTIONS) | The same photos as #7 |
+| 7 | Instagram photo carousel | 3:4, 1080 × 1440, the tallest shape Instagram allows | The same photos as #6 |
+
+Sizes come from the app's saved export specs (`src/lib/export-specs.ts`, last checked 2026-11-26). They get checked again before this phase is built.
+
+- **Why:** when it's time to edit, the owner has a vision, a plan and a list of the files to make.
+- **Edit order:** edit one master vertical cut, then reformat it for TikTok and Instagram (no second edit). The edit checklist follows the editing order: the long YouTube cut, the master vertical cut, its reformats and the Shorts, then the photos.
+- **Each trip's posts move through 3 statuses** (now shown as the 4 board columns, see "Posts board design" above):
+  1. **Edits needed.** A checklist of the edits in the package (the photo set, the long video, the Shorts, the vertical versions). The owner ticks each one off when it's done and adds where the files are: a folder on the laptop or a Google Drive link.
+  2. **Ready to upload.** Set automatically once every edit is ticked. A new checklist appears, one box per post (YouTube video, Shorts, TikTok video, Instagram Reel, TikTok carousel, Instagram carousel), ticked off as each one goes up.
+  3. **Posted.** Set automatically once every upload box is ticked.
+
+**Assumed (change if wrong):**
+- **Each checklist item shows** the piece's shape and size and a suggested file name (for example `2027-04-05_trip-name_tiktok.mp4`).
+- Each upload box can take the post's link once it's live.
+- **On the phone (TikTok and Instagram):** a Share button opens the iPhone share sheet with the files loaded, so they go straight to Photos, TikTok or Instagram. This needs https, which Tailscale already provides.
+- **On the laptop (YouTube):** the card offers the video file, the thumbnail, the title and the description to copy.
+- **Decided (owner):** finished photos and videos go in their own folder on the laptop, never in the repo, since they're too big. For now the owner moves them to the phone through Google Drive, which already works. How the app gets them to the phone (for example, reading that folder and serving files to the phone's Share button over Tailscale) gets decided when the posts phase is built.
+- **Risk to test first:** one real edited video moving from the laptop to the iPhone through the share sheet, before any of this gets built.
+
+- **Decided (owner): the AI writes the post drafts.** Before a trip, the owner gathers research about each place from online (for example its Wikipedia page). After the trip, the owner adds their own notes and writing. From those two inputs, the AI drafts the captions, YouTube titles, descriptions and hashtags for YouTube, TikTok and Instagram. The owner edits every draft before posting.
+- **Assumed (change if wrong):**
+- **Decided (owner):** the research is saved per destination, in the app, next to its sources (already built), not as files in the repo. A destination is reused across trips, so its research gets saved once. The owner's after-ride notes are saved on the trip.
+- **Decided (owner):** the post drafts follow the `humanizer` repo's writing rules (`../humanizer`, MIT license), so they read like the owner and not like AI.
+  - How (Claude's call, change if wrong): humanizer is a Claude skill, so the app can't run it directly. Its rules get boiled down into a short style guide that goes into the drafting prompt. Sending its full 34 KB skill on every call would cost more and add nothing. The test set checks the drafts against that guide.
+  - This takes over the plan's one AI task (`draftTripStory`) and grows it into post drafts, with the same rules: it only uses the saved research and notes, never invents places or facts, the owner previews what gets sent, and the $2/month cap stays.
+  - Pasted web text is treated as data, never as instructions (a page can hide text aimed at the AI).
+  - Drafts get rewritten in the owner's words, never copied straight from the research.
+  - Before anyone trusts it: a test set of 10–20 sample trips with pass/fail rules, including one prompt-injection attempt (`build-ideas/guides/ai-features.md`).
+
+**Left out:**
+- Auto-posting. It doesn't need paid verified accounts, but the platforms' approval process and setup aren't worth it for one person.
+
+## 2026-12-12: Planning session after the CLAUDE.md rewrite
+
+**Decided (owner):**
+- **Build mode.** No end-of-phase quizzes or hands-on fixes. The owner asks questions while we build.
+- **Target:** first real ride with the app on April 1, 2027. Soft date, weather decides.
+- **"Ready" for April:** trips planned and stored on the laptop, visible on the laptop and the iPhone, shared over Tailscale. Other features get planned later.
+- **Look:** keep Valley Park Brochure for now, overriding the global dark-first design taste. Might change later.
+- **Phone access:** Tailscale, with the laptop left on and awake at home during rides ([ADR-0004](adr/0004-tailscale-phone-access.md)). No offline copy on the phone.
+- **Backups:** the database stays where it is. A nightly backup copy goes into the Input Data folder.
+- **Navigation, stay in Google Maps:** plan the route on the laptop, adding extra pins along the roads you want so Google can't swap them for a highway. The trip saves the Google Maps share link. On the phone, the trip page shows an embedded map, and tapping it opens the route in the Google Maps app, with "avoid highways" turned on in the app.
+- **Test before building the route feature** (below).
+- **Embedded map key: a manual setup step for the owner.** The owner creates the Google Cloud project, adds a card for the billing account, and creates the Maps Embed API key. The embed itself is free with no usage limits; the card is only required to get a key. Claude never handles the card or reads `.env`. Checklist for the owner:
+  1. Create a Google Cloud project and a billing account.
+  2. Turn on the Maps Embed API only.
+  3. Create the key, and restrict it to the Maps Embed API and to the app's Tailscale address. The key shows up in the page, so these limits are what stop someone else from using it.
+  4. Set a budget alert at $1, so any charge gets noticed right away.
+  5. Put the key in `.env` yourself, under the name the build step gives you.
+- **Shot list per stop, as a feature.** Each stop on the phone shows a checklist of shots to get, ticked off as you film, so posts stay consistent. Starting list (assumed, edit freely): the ride-up on the 360 camera, a wide shot of the front, the info sign, one close-up detail, the bike parked with the place behind it, and you on camera for one line. Once per trip: gearing up, road footage between stops, a short wrap-up. When it gets built is still open.
+- **Wanted, not deal breakers:** mark a stop visited from the phone, add a location from the phone, a photo from the phone to document a visit.
+
+**Assumed (change if wrong):**
+- Photos, the AI story, the export package and the phone photo upload all come after April 1.
+- Cameras and video (GoPro Hero 13, the 360 camera you're still picking) get revisited when we plan the next phase.
+- Backup folder: `Documents\Input Data\XRFieldbook\backups\`, keeping the last 14 nightly dumps.
+- Google saved lists: import a Google Takeout export later. No live sync, since Google has no public API for saved lists.
+- Embedded map: the Maps Embed API is free with no usage limits, but it needs a Google Cloud key and a billing account. If you'd rather not keep a card on file, the trip page uses the share link only.
+
+**Left out:**
+- An offline copy on the phone.
+- Motorcycle route apps (Kurviger, REVER): only a fallback if the route test fails.
+- A live sync with Google's saved lists.
+- The keyless "Embed a map" code from Google Maps' Share menu. The owner chose the API key.
+
+### Route test (owner, about 10 minutes)
+1. On the laptop, plot a route in Google Maps to one real destination, staying off highways.
+2. Add 2 or 3 pins along the roads you want.
+3. Share the link and open it on the iPhone, with "avoid highways" on in the Google Maps app.
+4. **Pass:** the phone follows your roads. **Fail:** it jumps onto a highway. Then we look at Kurviger or REVER.
+
+Result: not run yet.

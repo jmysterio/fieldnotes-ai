@@ -6,4 +6,4 @@ Trips, images and stories worth keeping. A private trip, photo and story journal
 - Where we are: [docs/learning/STATUS.md](docs/learning/STATUS.md)
 - How it fits together: [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
-No application code yet. Milestone 0–1 (architecture) is under review.
+Built so far: owner login, trips with ordered stops, and destinations with sources and a private flag. Next target: April 1, 2027 (see STATUS).
