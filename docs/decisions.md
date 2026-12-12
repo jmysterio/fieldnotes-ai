@@ -2,6 +2,18 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: "Download my data" export
+
+**Context:** the global rule says every app gets an export from day one. Fieldbook had only the nightly backup, which a person can't read.
+
+**Decided (owner):** build it tonight. A button at the bottom of the Trips page downloads `fieldbook-export-YYYY-MM-DD.json` from `/api/export`, which is owner-only, `no-store`, and read in one snapshot.
+
+**Assumed (change if wrong):**
+- **Private places are left out, as CLAUDE.md says for exports.** Their name, town, coordinates, notes and sources are left out, and so are the shots on their stops (shot text can name the place). Their stops show as `"Private place"`, and the file says how many places were left out. **Open question for the owner:** this file is a personal backup more than a content package. If you want private places in it, that's a small change, but it means the file can't be shared as-is.
+- Route links are included. A Google Maps link can encode a start address (home) if one was typed in. Flagged in the PR.
+- JSON, not CSV: one file keeps trips, stops and shots nested and readable. No import yet; the ids are kept so one can be written later.
+- No `audit_event` row (ARCHITECTURE plans one for exports). That table doesn't exist yet.
+
 ## 2026-12-12: Shot list per stop (first part of C8)
 
 **Decided (owner):** build the shot list tonight, ahead of photos.

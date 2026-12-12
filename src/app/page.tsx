@@ -1,7 +1,7 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { createTrip } from "@/app/actions";
-import { Band, button, Icon, input, label, Notes, panel, primary } from "@/app/ui";
+import { Band, button, h2, Icon, input, label, Notes, panel, primary } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -74,6 +74,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               })}
             </ul>
           )}
+
+          <section aria-labelledby="your-data" className="mt-6">
+            <h2 id="your-data" className={h2}>Your data</h2>
+            <p className="mt-1 text-sm text-muted">One file with your trips, stops, shot lists, destinations and sources. Private places are left out.</p>
+            <a href="/api/export" download className={`${button} mt-3`}>
+              <Icon name="download" className="size-4" /> Download my data
+            </a>
+          </section>
         </div>
       </main>
     </>
