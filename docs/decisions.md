@@ -2,6 +2,17 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: How the nightly backup works
+
+**Decided (owner):** build the backup (C6) before the route link (C3), because the route link changes the database and a backup comes first.
+
+**Assumed (change if wrong):**
+- One `pg_dump` file per night in Postgres's compressed format, keeping the newest 14. Each file is checked with `pg_restore --list` before it counts as finished.
+- The restore drill restores into the test database, then empties its tables. The app's database account can't create a separate database, and the test database is throwaway anyway.
+- Backups include the sessions table. It holds only hashes of login tokens, so a copied backup can't be used to sign in.
+- No encryption. The backups hold everything in the database, private destinations and their coordinates included, so they go wherever the Input Data folder goes.
+- Windows Task Scheduler runs `node scripts/backup.mts` nightly from the repo folder, only while the owner is signed in, and catches up after a missed run. The task needs the owner's OK before it's created.
+
 ## 2026-12-12: Release branches
 
 **Decided (owner):** batched changes go through a release branch. Their PRs merge into `release/<date>`, the owner checks the app from that branch on the iPhone, and then it merges into main. Every time a release branch merges into main, the release branch gets deleted.
