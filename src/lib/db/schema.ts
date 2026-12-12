@@ -37,6 +37,16 @@ export const tripStops = pgTable("trip_stops", {
   position: integer("position").notNull(),
 });
 
+// Shots to get at a stop on this trip ("falls from the lower deck, bike in frame"), listed oldest first.
+// They belong to the stop, not the place, so the same place can have different shots on different trips.
+export const shots = pgTable("shots", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  stopId: uuid("stop_id").notNull().references(() => tripStops.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  done: boolean("done").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const sourceReferences = pgTable("source_references", {
   id: uuid("id").primaryKey().defaultRandom(),
   destinationId: uuid("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),

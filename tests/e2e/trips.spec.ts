@@ -47,6 +47,15 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   await page.getByRole("button", { name: "Move stop 2 up" }).click();
   await expect(page.getByText(`Stop 1: Ledges ${run}`)).toBeVisible();
 
+  // each stop has a shot list: add a shot, then tick it off
+  await page.getByText("Shot list").first().click();
+  await page.getByLabel("New shot for stop 1").fill(`Overlook ${run}`);
+  await page.getByRole("button", { name: "Add shot to stop 1" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Shot added/);
+  await page.getByRole("button", { name: `Got it: Overlook ${run}` }).click();
+  await expect(page.getByRole("button", { name: `Got it: Overlook ${run}` })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("1 of 1 done")).toBeVisible();
+
   // the trip list shows its stops, and a stop links to its destination, which links back to the trip
   await page.getByRole("link", { name: "Trips" }).click();
   const tripRow = page.getByRole("link", { name: `Valley loop ${run}` });

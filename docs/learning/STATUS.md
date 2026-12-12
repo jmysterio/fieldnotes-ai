@@ -14,7 +14,7 @@ Soft date, depends on the weather. **The whole app is built by then, phases in t
 - [ ] C5. The laptop stays awake at home for a ride of a few hours (Windows sleep and lid settings checked).
 - [x] C6. A nightly backup lands in Input Data, and one restore into a test database works. *Evidence: `npm run db:restore-drill` passed on 2026-12-12 (all 5 tables' row counts matched after restore). The Windows task "XR Fieldbook nightly backup" (3 a.m. daily) was created with the owner's OK; its first run, started from Task Scheduler on 2026-12-12 at 4:08 PM, finished with result 0 and wrote `fieldbook-2026-12-12_160845.dump`.*
 - [ ] C7. The phone's trip page shows an embedded route map that opens Google Maps. Blocked until the owner finishes the manual Google key setup (`docs/decisions.md`).
-- [ ] C8. Photos: upload, thumbnails, labels per stop. The shot list shows on each stop's phone page.
+- [ ] C8. Photos: upload, thumbnails, labels per stop. The shot list shows on each stop's phone page. *Shot list built 2026-12-12 (add, tick off, remove per stop on the trip page); photos still to come (January).*
 - [ ] C9. AI post drafts from destination research and after-ride notes, following the humanizer style guide. The test set passes.
 - [ ] C10. The edit checklist and posts dashboard move a trip from Edits needed to Ready to upload to Posted.
 - [ ] C11. Full dress rehearsal with a fake trip, start to finish, on the laptop and the iPhone, before April 1.

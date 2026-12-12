@@ -2,6 +2,17 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: Shot list per stop (first part of C8)
+
+**Decided (owner):** build the shot list tonight, ahead of photos.
+
+**Assumed (change if wrong):**
+- Shots belong to a stop on a trip (`shots.stop_id` → `trip_stops`), not to the place, so the same falls can have different shots on different trips. They're deleted with their stop or trip.
+- A shot is a line of text (up to 200 characters) and a done flag, listed oldest first. No reordering, photos or notes yet. Reordering waits until a list gets long enough to need it.
+- The tick button sends the state it showed (`done=on` or nothing) instead of flipping it, so a double tap on a shaky phone can't undo itself.
+- After adding, ticking or removing a shot, the page lands back on that stop (`#stop-<id>`) instead of the top. Moving or removing a stop still jumps to the top, as before; that's a separate fix if it gets annoying.
+- The list starts closed when a stop has no shots and open once it has any.
+
 ## 2026-12-12: How Tailscale phone access is built (C4)
 
 **Decided (owner):** build Tailscale access tonight. The only laptop change is `tailscale serve --https=8443` pointing at the app. Never Funnel.

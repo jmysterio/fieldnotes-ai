@@ -5,7 +5,7 @@ import { and, asc, desc, eq, gt, lt, max } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { destinations, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { checked, day, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
 
 /** `saved` names the confirmation the next page shows (see SAVED in ui.tsx). */
@@ -19,13 +19,20 @@ async function act(back: string, saved: string, work: () => Promise<string | voi
     if (e instanceof InvalidInput) redirect(`${back}?error=${e.field}`);
     throw e;
   }
-  redirect(`${to ?? back}?saved=${saved}`);
+  const [path, hash] = (to ?? back).split("#"); // a #stop-… lands the phone back on that stop, not the top
+  redirect(`${path}?saved=${saved}${hash ? `#${hash}` : ""}`);
 }
 
 /** Where to send the owner back to; falls back to a list page if the id in the form is junk. */
 const pageOf = (kind: "trips" | "destinations", form: FormData, field: string) => {
   const v = form.get(field);
   return isId(v) ? `/${kind}/${v}` : kind === "trips" ? "/" : "/destinations";
+};
+
+/** The trip page, scrolled to the stop named in the form (when it's a real id). */
+const stopOf = (form: FormData) => {
+  const stopId = form.get("stopId");
+  return `${pageOf("trips", form, "tripId")}${isId(stopId) ? `#stop-${stopId}` : ""}`;
 };
 
 const tripFields = (form: FormData) => ({
@@ -118,6 +125,37 @@ export async function moveStop(form: FormData) {
 export async function removeStop(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "stopRemoved", async () => {
     await db.delete(tripStops).where(eq(tripStops.id, id(form, "stopId")));
+  });
+}
+
+// ---- Shot list ----
+
+export async function addShot(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), "shotAdded", async () => {
+    const values = { stopId: id(form, "stopId"), text: text(form, "shot", { required: true }) };
+    const [stop] = await db
+      .select({ id: tripStops.id })
+      .from(tripStops)
+      .where(and(eq(tripStops.id, values.stopId), eq(tripStops.tripId, id(form, "tripId"))));
+    if (!stop) throw new InvalidInput("stopId");
+    await db.insert(shots).values(values);
+    return stopOf(form);
+  });
+}
+
+/** Sets the state the button showed rather than flipping it, so a double tap can't undo itself. */
+export async function setShotDone(form: FormData) {
+  const done = checked(form, "done");
+  await act(pageOf("trips", form, "tripId"), done ? "shotDone" : "shotUndone", async () => {
+    await db.update(shots).set({ done }).where(eq(shots.id, id(form, "shotId")));
+    return stopOf(form);
+  });
+}
+
+export async function removeShot(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), "shotRemoved", async () => {
+    await db.delete(shots).where(eq(shots.id, id(form, "shotId")));
+    return stopOf(form);
   });
 }
 
