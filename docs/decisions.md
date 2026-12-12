@@ -2,6 +2,15 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: Release branches
+
+**Decided (owner):** batched changes go through a release branch. Their PRs merge into `release/<date>`, the owner checks the app from that branch on the iPhone, and then it merges into main. Every time a release branch merges into main, the release branch gets deleted.
+
+**Assumed (change if wrong):**
+- The release merges into main with a merge commit (the repo only allows merge commits now), so each PR's history stays visible.
+- A single small change can still go straight to main through its own PR, without a release branch.
+- Branches left behind by the old squash merges (PRs 2–6) were deleted the same day after a check that their content was already in main.
+
 ## 2026-12-12: Editing tools research session (Adobe and ArtCraft)
 
 **Decided (owner):** add a session to try out what Claude can do with the owner's Adobe account (Lightroom, Photoshop, Bridge, Firefly and others), and find which features help the channel most. The same session tries the ArtCraft video editor on the laptop, which the owner hasn't used yet. No build work. It's practice on real photos and clips.

@@ -16,6 +16,7 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 
 ## Who does what
 - Claude writes all code. Every change goes on its own branch and PR. Never commit to main directly.
+- **Release branches (owner, 2026-12-12):** when changes are batched, their PRs merge into `release/<date>`, the owner checks the app from that branch on the iPhone, and then it merges into main with a merge commit. Delete the release branch on GitHub and locally right after it merges into main.
 - **Build mode (owner, 2026-12-12).** No end-of-phase quizzes or hands-on fixes. The owner learns by asking questions while we build. Answer them in plain words; the owner is new to backend. "Teach me" switches to a lesson (diagram, plain explanation, optional quiz).
 - **End of every phase:** a short plain-words summary of what changed, plus anything not yet checked on the real iPhone.
 - **Never leave main broken.** Failure demos only happen inside tests or a throwaway branch.
