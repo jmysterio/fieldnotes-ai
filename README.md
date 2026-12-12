@@ -6,4 +6,21 @@ Trips, images and stories worth keeping. A private trip, photo and story journal
 - Where we are: [docs/learning/STATUS.md](docs/learning/STATUS.md)
 - How it fits together: [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
-Built so far: owner login, trips with ordered stops, and destinations with sources and a private flag. Next target: April 1, 2027 (see STATUS).
+Built so far: owner login, trips with ordered stops and a route link, destinations with sources and a private flag, and a database backup. Next target: April 1, 2027 (see STATUS).
+
+## Backups
+
+`npm run db:backup` saves one copy of the database to `Documents\Input Data\XRFieldbook\backups\` as `fieldbook-<date>_<time>.dump` and keeps the newest 14. It writes a `.tmp` file, checks that it reads back, and only then renames it, so a failed run leaves nothing half-written. Override the folder with `BACKUP_DIR` and the Postgres tools folder with `PG_BIN` (default `C:\Program Files\PostgreSQL\18\bin`).
+
+**Check it works:** `npm run db:restore-drill` makes a backup, restores it into the test database, prints each table's row count next to the live count, and then empties the test tables. It ends with `Restore drill passed.` or exits with an error. The drill also makes the test database's tables match the live ones, so on a branch with a new migration, run `npm run db:migrate:test` afterward.
+
+**Tell it's broken:** the newest file in the backups folder is more than a day old, or the scheduled task's "Last Run Result" in Task Scheduler is not `0x0`.
+
+**Restore the real database** (only after data loss):
+1. Stop the app.
+2. Run `npm run db:backup` so the current state is kept too, even if it's damaged.
+3. In PowerShell, using the database name and user from `DATABASE_URL` (it asks for the database password):
+   ```powershell
+   & "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" --clean --if-exists --no-owner -h localhost -U <user> -d <database> "<path to the .dump file>"
+   ```
+4. Start the app and check that your trips are there.

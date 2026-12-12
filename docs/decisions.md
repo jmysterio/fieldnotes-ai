@@ -2,6 +2,37 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: Phone checks use the production build
+
+**Decided (owner):** the owner's iPhone checks of a PR or release run on the production build (`npm run build && npm run start:lan`), not on `npm run dev:lan`.
+
+**Why:** the dev server got stuck in a reload loop. After every page load it printed "Compiled in 1ms" and every open page reloaded, about 4 times a second. The phone reloaded halfway through sign-in, and the dev badge kept showing "Compiling" and "1 issue". Ruled out: the dev log file (the loop went on with it switched off), the branch's code (`main`, the backup branch and the route link branch all ran clean afterward), and a production build run before the dev server (it didn't bring the loop back). The likely cause is a bad state in the dev server's on-disk cache that survived three restarts and cleared when a branch switch changed the source files. It couldn't be reproduced.
+
+**Assumed (change if wrong):**
+- Claude still uses `dev:lan` while building. Before handing the phone over, it stops the dev server, builds from the branch being checked, and starts `start:lan`. A change during the check means stop, rebuild, start (about a minute).
+- The "1 issue" was a separate, harmless dev-only warning: Chrome adds hidden autofill attributes to the password box, so the page doesn't match what the server sent. The production build doesn't show it.
+
+## 2026-12-12: Route link on a trip
+
+**Decided (owner):** each trip saves a route link that opens on the iPhone (C3).
+
+**Assumed (change if wrong):**
+- One optional link per trip, pasted from Google Maps' Share button. It's stored as `""` when empty, like notes.
+- Any `http` or `https` link is accepted, so a Kurviger or REVER link works too if Google fails the route test (C2). Anything else, such as `javascript:`, is refused on the server. Links can be up to 2,000 characters.
+- The button says "Open route", not "Open in Google Maps", so it stays true whichever app the link belongs to.
+- The live database got the new column (migration `0002_trip_route_link`) right after a fresh backup. Rollback: the old code ignores the column, so going back needs no database change.
+
+## 2026-12-12: How the nightly backup works
+
+**Decided (owner):** build the backup (C6) before the route link (C3), because the route link changes the database and a backup comes first.
+
+**Assumed (change if wrong):**
+- One `pg_dump` file per night in Postgres's compressed format, keeping the newest 14. Each file is checked with `pg_restore --list` before it counts as finished.
+- The restore drill restores into the test database, then empties its tables. The app's database account can't create a separate database, and the test database is throwaway anyway.
+- Backups include the sessions table. It holds only hashes of login tokens, so a copied backup can't be used to sign in.
+- No encryption. The backups hold everything in the database, private destinations and their coordinates included, so they go wherever the Input Data folder goes.
+- Windows Task Scheduler runs `node scripts/backup.mts` at 3 a.m. from the repo folder, only while the owner is signed in, also on battery, and catches up after a missed run. The owner OK'd it on 2026-12-12 and it's named "XR Fieldbook nightly backup". It runs whatever is checked out in the repo folder, so a branch without `scripts/backup.mts` makes that night's run fail.
+
 ## 2026-12-12: Release branches
 
 **Decided (owner):** batched changes go through a release branch. Their PRs merge into `release/<date>`, the owner checks the app from that branch on the iPhone, and then it merges into main. Every time a release branch merges into main, the release branch gets deleted.

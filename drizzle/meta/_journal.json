@@ -15,6 +15,13 @@
       "when": 1795711038264,
       "tag": "0001_trips_destinations",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797107267288,
+      "tag": "0002_trip_route_link",
+      "breakpoints": true
     }
   ]
 }

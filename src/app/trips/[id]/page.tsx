@@ -57,6 +57,13 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
             <h2 id="route" className={h2}>Route</h2>
             <p className="mt-1 text-sm text-muted">Your saved destinations, in the order you&apos;ll ride to them.</p>
           </div>
+          {trip.routeUrl ? (
+            <a href={trip.routeUrl} target="_blank" rel="noopener noreferrer" className={`${primary} self-start`}>
+              <Icon name="external" /> Open route
+            </a>
+          ) : (
+            <p className="text-sm text-muted">No route link yet. Add one in Trip details.</p>
+          )}
 
           {stops.length === 0 ? (
             <p className="text-muted">No stops yet. Add the first one below.</p>
@@ -164,6 +171,13 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
             <input type="hidden" name="tripId" value={trip.id} />
             <label className={label}>Name<input name="title" required maxLength={200} defaultValue={trip.title} className={input} /></label>
             <label className={label}>Date (optional)<input name="tripDate" type="date" defaultValue={trip.tripDate ?? ""} className={input} /></label>
+            <div className="flex flex-col gap-1.5">
+              <label className={label}>
+                Google Maps route link (optional)
+                <input name="routeUrl" type="url" inputMode="url" maxLength={2000} placeholder="https://maps.app.goo.gl/…" defaultValue={trip.routeUrl} aria-describedby="route-hint" className={input} />
+              </label>
+              <p id="route-hint" className="text-sm text-muted">In Google Maps, plan the route, tap Share, copy the link, and paste it here.</p>
+            </div>
             <label className={label}>Notes<textarea name="notes" rows={5} maxLength={5000} defaultValue={trip.notes} className={`${input} max-w-[70ch]`} /></label>
             <button type="submit" className={`${primary} self-start`}>Save trip</button>
           </form>

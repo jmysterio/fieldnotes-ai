@@ -32,6 +32,7 @@ const tripFields = (form: FormData) => ({
   title: text(form, "title", { required: true }),
   tripDate: day(form, "tripDate"),
   notes: text(form, "notes", { max: 5000 }),
+  routeUrl: text(form, "routeUrl", { max: 2000 }) && httpUrl(form, "routeUrl"), // optional, but only http(s) when set
 });
 
 const destinationFields = (form: FormData) => {

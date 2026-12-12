@@ -106,7 +106,7 @@ Ownership rules:
 
 **Recommendation:** run local-first ([ADR-0001](../adr/0001-local-first-operating-model.md)).
 - Data lives at `%USERPROFILE%\XRFieldbookData\` with `originals\`, `derivatives\`, `pg\` (database files) and `tmp\`, all outside the repo.
-- Backups: a nightly database dump into `Documents\Input Data\XRFieldbook\backups\` for now, the homelab server later (owner, 2026-12-12). Not built yet.
+- Backups: a nightly database dump into `Documents\Input Data\XRFieldbook\backups\` for now, the homelab server later (owner, 2026-12-12). Built: `scripts/backup.mts`, run and restore steps in the README.
 - The database is PostgreSQL, running as a local Windows service ([ADR-0002](../adr/0002-postgresql-database.md)).
 
 **Early deployment experiment (Milestone 2):**

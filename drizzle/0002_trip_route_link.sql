@@ -1,0 +1,1 @@
+ALTER TABLE "trips" ADD COLUMN "route_url" text DEFAULT '' NOT NULL;
