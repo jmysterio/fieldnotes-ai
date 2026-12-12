@@ -60,6 +60,7 @@ const PATHS = {
   alert: "M12 4l9 16H3L12 4zM12 10v4M12 17v.5",
   chevron: "M9 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
 } as const;
 export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
   return (

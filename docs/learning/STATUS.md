@@ -2,7 +2,7 @@
 
 **Current milestone:** the April core. C1, C3 and C6 are done. Next up: C4 (Tailscale), C5 (laptop stays awake), and the owner's route test (C2).
 **Last verified commit:** release/2026-12-12b `cbfba60` (backup, route link, phone-check docs). *Evidence: CI green on PRs 11, 12 and 13; owner checked the production build on the iPhone on 2026-12-12.*
-**App code:** login and sessions, trips with ordered stops and a route link, destinations with sources and a private flag, the Valley Park Brochure look, export specs at `/specs`
+**App code:** login and sessions, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export, the Valley Park Brochure look, export specs at `/specs`
 
 ## Next target: April 1, 2027 (owner, 2026-12-12)
 Soft date, depends on the weather. **The whole app is built by then, phases in their planned order, so everything gets a test run before the first real trip** (owner, 2026-12-12). Schedule and what "whole app" covers: `docs/decisions.md`. C1–C7 are the April core, the first part.

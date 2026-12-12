@@ -72,8 +72,15 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   await group.getByText(`Valley loop ${run}`).click(); // close it
   await expect(group.getByRole("link", { name: `Falls ${run}` })).toBeHidden();
 
-  // signed out, the same pages send you to login
+  // download my data: one JSON file named by today's date
+  await page.getByRole("link", { name: "Trips" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download my data" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^fieldbook-export-\d{4}-\d{2}-\d{2}\.json$/);
+
+  // signed out, the same pages send you to login, and the export is refused
   await page.context().clearCookies();
+  expect((await page.request.get("/api/export")).status()).toBe(401);
   for (const url of [tripUrl, destinationUrl, "/destinations", "/specs"]) {
     await page.goto(url);
     await expect(page).toHaveURL(/\/login$/);
