@@ -2,6 +2,16 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: Phone checks use the production build
+
+**Decided (owner):** the owner's iPhone checks of a PR or release run on the production build (`npm run build && npm run start:lan`), not on `npm run dev:lan`.
+
+**Why:** the dev server got stuck in a reload loop. After every page load it printed "Compiled in 1ms" and every open page reloaded, about 4 times a second. The phone reloaded halfway through sign-in, and the dev badge kept showing "Compiling" and "1 issue". Ruled out: the dev log file (the loop went on with it switched off), the branch's code (`main`, the backup branch and the route link branch all ran clean afterward), and a production build run before the dev server (it didn't bring the loop back). The likely cause is a bad state in the dev server's on-disk cache that survived three restarts and cleared when a branch switch changed the source files. It couldn't be reproduced.
+
+**Assumed (change if wrong):**
+- Claude still uses `dev:lan` while building. Before handing the phone over, it stops the dev server, builds from the branch being checked, and starts `start:lan`. A change during the check means stop, rebuild, start (about a minute).
+- The "1 issue" was a separate, harmless dev-only warning: Chrome adds hidden autofill attributes to the password box, so the page doesn't match what the server sent. The production build doesn't show it.
+
 ## 2026-12-12: Route link on a trip
 
 **Decided (owner):** each trip saves a route link that opens on the iPhone (C3).
