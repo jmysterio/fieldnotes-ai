@@ -4,6 +4,21 @@
 **Last verified commit:** main `9cadb7d` (Milestone 3a, merged 2026-11-26)
 **App code:** login and sessions, trips with ordered stops, destinations with sources and a private flag
 
+## Next target: April 1, 2027 (owner, 2026-12-12)
+Soft date, depends on the weather. **The whole app is built by then, phases in their planned order, so everything gets a test run before the first real trip** (owner, 2026-12-12). Schedule and what "whole app" covers: `docs/decisions.md`. C1–C7 are the April core, the first part.
+
+- [ ] C1. Owner checks the 3b PR on the iPhone, and it merges.
+- [ ] C2. Owner runs the Google Maps route test (`docs/decisions.md`). Pass: the phone keeps the planned back roads.
+- [ ] C3. A trip saves a Google Maps route link, and tapping it on the iPhone opens the route in the Google Maps app.
+- [ ] C4. The iPhone opens the app over Tailscale on cell data, off home Wi-Fi (ADR-0004).
+- [ ] C5. The laptop stays awake at home for a ride of a few hours (Windows sleep and lid settings checked).
+- [ ] C6. A nightly backup lands in Input Data, and one restore into a test database works.
+- [ ] C7. The phone's trip page shows an embedded route map that opens Google Maps. Blocked until the owner finishes the manual Google key setup (`docs/decisions.md`).
+- [ ] C8. Photos: upload, thumbnails, labels per stop. The shot list shows on each stop's phone page.
+- [ ] C9. AI post drafts from destination research and after-ride notes, following the humanizer style guide. The test set passes.
+- [ ] C10. The edit checklist and posts dashboard move a trip from Edits needed to Ready to upload to Posted.
+- [ ] C11. Full dress rehearsal with a fake trip, start to finish, on the laptop and the iPhone, before April 1.
+
 ## Milestone 0–1 (done 2026-11-24)
 Architecture, ADR-0001/0002/0003, and the philosophy doc are merged. Quiz: 3 of 5 (see LEARNING-LOG). The owner chose PostgreSQL.
 
@@ -23,7 +38,8 @@ Also covered by tests: only a hash of the session token is stored; cross-site lo
 - CI runs on Linux only. Windows-specific risks (file locks, paths) get covered in M4, when there are files to test.
 
 ## Active assumptions
-- Home Wi-Fi only. The laptop is the server. $0–5/month.
+- Build mode (owner, 2026-12-12).
+- Phone access over Tailscale (ADR-0004, not built yet); home Wi-Fi until then. The laptop is the server and stays on during rides. $0–5/month.
 - Dev and tests use sanitized photos only, until the owner says otherwise.
 - AI provider for M5: Anthropic (Claude Haiku 5.5), with a $2/month hard cap in code.
 

@@ -12,10 +12,10 @@
 | GPU | RTX 3070 Ti Laptop, 8 GB VRAM (+ Iris Xe) | detected |
 | Free disk | ~600 GB on C: | detected |
 | Tooling | Node 26, Ollama 0.40, gh CLI. No Docker. PostgreSQL to be installed in M2 | detected |
-| Phone access | iPhone, **home Wi-Fi only** for first release | owner |
+| Phone access | iPhone over **Tailscale** ([ADR-0004](../adr/0004-tailscale-phone-access.md), 2026-12-12). Home Wi-Fi until built | owner |
 | Budget | **$0–5 / month** hosting + AI combined | owner |
 | Backend experience | Basically none. Frontend React/TS/Tailwind from Kaizen | owner |
-| Coding | Claude writes all code. Owner gets quizzes and small safe fixes | owner |
+| Coding | Claude writes all code. Build mode: no quizzes, owner asks as we go (2026-12-12) | owner |
 | Unknown | Weekly time, first-use date, collection size, real vs sanitized dev photos | see [OPEN-QUESTIONS](../learning/OPEN-QUESTIONS.md) |
 
 ---
@@ -43,7 +43,7 @@ flowchart TB
       Worker["Worker process<br/>same repo"]
       DB[("PostgreSQL<br/>trips, metadata, jobs, drafts")]
       Media[["Media folder outside repo<br/>originals (read-only)<br/>derivatives"]]
-      Backup[["Backup target<br/>external drive"]]
+      Backup[["Backup target<br/>Input Data folder"]]
     end
     Phone -- "LAN HTTP + session cookie" --> Web
   end
@@ -106,7 +106,7 @@ Ownership rules:
 
 **Recommendation:** run local-first ([ADR-0001](../adr/0001-local-first-operating-model.md)).
 - Data lives at `%USERPROFILE%\XRFieldbookData\` with `originals\`, `derivatives\`, `pg\` (database files) and `tmp\`, all outside the repo.
-- Backups go to a separate drive.
+- Backups: a nightly database dump into `Documents\Input Data\XRFieldbook\backups\` for now, the homelab server later (owner, 2026-12-12). Not built yet.
 - The database is PostgreSQL, running as a local Windows service ([ADR-0002](../adr/0002-postgresql-database.md)).
 
 **Early deployment experiment (Milestone 2):**

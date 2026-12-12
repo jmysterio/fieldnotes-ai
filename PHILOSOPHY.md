@@ -58,4 +58,4 @@ Each phase adds one step only when the step before it is solid and in daily use.
 5. **Private by default.** GPS and home locations don't go into exports or AI calls unless I choose.
 6. **Plain code before AI, and AI before agents.** Use the simplest thing that does the job.
 7. **The app is for after the ride, not during it.** No interaction while riding.
-8. **Learn by building.** Every phase should teach me something I can explain back.
+8. **Build first, ask as I go.** Build mode (2026-12-12): I learn by asking questions while we build, not through quizzes. "Teach me" gets a lesson.
