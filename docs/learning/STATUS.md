@@ -1,13 +1,13 @@
 # STATUS
 
-**Current milestone:** 3b (look and feel) is built and in a PR, waiting for the iPhone check. 3a is merged (PR 6).
-**Last verified commit:** main `9cadb7d` (Milestone 3a, merged 2026-11-26)
-**App code:** login and sessions, trips with ordered stops, destinations with sources and a private flag
+**Current milestone:** 3b (look and feel) is merged (PR 7) and checked on the iPhone. Next up: the April core, C2–C7.
+**Last verified commit:** main `8d1de9c` (release 2026-12-12, includes Milestone 3b). *Evidence: CI green on `8d1de9c` and `8a94e38`; owner checked the app on the iPhone, confirmed 2026-12-12.*
+**App code:** login and sessions, trips with ordered stops, destinations with sources and a private flag, the Valley Park Brochure look, export specs at `/specs`
 
 ## Next target: April 1, 2027 (owner, 2026-12-12)
 Soft date, depends on the weather. **The whole app is built by then, phases in their planned order, so everything gets a test run before the first real trip** (owner, 2026-12-12). Schedule and what "whole app" covers: `docs/decisions.md`. C1–C7 are the April core, the first part.
 
-- [ ] C1. Owner checks the 3b PR on the iPhone, and it merges.
+- [x] C1. Owner checks the 3b PR on the iPhone, and it merges. *Merged as PR 7 on 2026-11-27; owner's iPhone check confirmed 2026-12-12.*
 - [ ] C2. Owner runs the Google Maps route test (`docs/decisions.md`). Pass: the phone keeps the planned back roads.
 - [ ] C3. A trip saves a Google Maps route link, and tapping it on the iPhone opens the route in the Google Maps app.
 - [ ] C4. The iPhone opens the app over Tailscale on cell data, off home Wi-Fi (ADR-0004).
