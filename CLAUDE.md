@@ -6,8 +6,8 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 **UI work:** read `PRODUCT.md` and `DESIGN.md` (Valley Park Brochure: black band, warm paper, route red only on the route) and the brief in `.impeccable/surfaces/` first. This project's design file wins over the global dark-first design taste (owner, 2026-12-12).
 
 ## Commands
-- `npm run dev:lan`: live-reloading server for laptop and iPhone on home Wi-Fi (today http://<laptop Wi-Fi IP>:3000; after ADR-0004, the laptop's Tailscale address). Use it while building features; edits show on a page refresh, no restart. Claude can start it with the `app-lan` config in `.claude/launch.json`.
-- `npm run build && npm run start:lan`: the production build, for a final check before merge.
+- `npm run dev:lan`: live-reloading server for laptop and iPhone on home Wi-Fi (today http://<laptop Wi-Fi IP>:3000; after ADR-0004, the laptop's Tailscale address). Use it while Claude builds; edits show on a page refresh, no restart. Not for the owner's phone checks (see Phone checks). Claude can start it with the `app-lan` config in `.claude/launch.json`.
+- `npm run build && npm run start:lan`: the production build. Use it for every owner phone check of a PR or release. It doesn't reload on edits: stop it, rebuild from the branch being checked, and start it again.
 - `npm test`: Vitest unit and integration tests (always against `TEST_DATABASE_URL`). `npm run e2e`: Playwright, needs `npm run build` first.
 - `npm run lint`, `npm run typecheck`
 - `npm run db:generate` after changing `src/lib/db/schema.ts`, then `npm run db:migrate` and `npm run db:migrate:test`
@@ -25,6 +25,8 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 
 ## Phone checks
 This app runs on the iPhone, so the global phone-apps guide applies. After every visual change: open it at 393 px in the Claude browser, review it against `DESIGN.md`, fix what you find, then give the owner a QR code to the running app (the Tailscale address once ADR-0004 is built). Never make the owner type a URL.
+
+**The owner's phone checks run on the production build, never the dev server (owner, 2026-12-12).** The dev server once got stuck reloading about 4 times a second, which reloaded the phone mid-sign-in (`docs/decisions.md`). If the dev server loops like that while building, stop it, delete the `.next\dev` folder (its cache), and start it again (not yet tried).
 
 ## Tools and skills
 - **ponytail**: default for coding (smallest complete change). `/ponytail-review` before asking the owner to merge.
