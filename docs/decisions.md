@@ -1,6 +1,25 @@
 # Decisions
 
-Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
+All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
+
+## 2026-12-13: Adopted the DevOps baseline
+
+**Context:** the live app ran from the repo folder, on the same port (3000) and the same database as dev work. Every dev session touched real trips, and rebuilding in the repo folder swapped files under the running app (on 2026-12-13 a build left the live app without its CSS until it was restarted).
+
+**Decided (owner):**
+- Adopt the DevOps template: `DEVOPS.md`, release branches, CI on release and hotfix pushes, a secret scan, git hooks, `/deploy`.
+- The live app gets its own folder, `%USERPROFILE%\Apps\fieldnotes-ai-live`. It keeps port 3000 and Tailscale 8443, so the phone link doesn't change.
+- Dev gets a separate, empty database, `fieldbook_dev`, and moves to port 3001.
+- Owner phone checks of a release branch use the production build on 3001 (`npm run start:check`), opened at Tailscale port 10000.
+- `docs/decisions.md` is the one decision log. The existing ADRs stay as history.
+
+**Assumed (change if wrong):**
+- The live app runs as the Windows task "XR Fieldbook app": on demand, no trigger, so it doesn't start at sign-in yet (that's C5). A no-limit run time and battery starts allowed, since Windows' defaults would stop it after 72 hours or refuse to start it on battery. A test showed that stopping the task leaves its node process running, so `/deploy` also stops any node listening on 3000.
+- `/deploy` takes a database backup first, then `npm ci`, the build, and `npm run db:migrate`, the same order as the manual steps before. Rolling back code doesn't roll back a migration (`docs/recovery.md`).
+- `/deploy` refuses to run without a `.env` in the live folder. The owner copies it in by hand; Claude never reads or writes `.env`.
+- Tailscale port 10000: the docs limit only Funnel's ports (443, 8443, 10000), so 10000 is safe either way. Tailnet only, never Funnel.
+- The nightly backup task still runs in the repo folder until the first deploy. It moves to the live folder before the dev `.env` switches to `fieldbook_dev`, so it never backs up the wrong database.
+- CI keeps its own Postgres, migrations and browser tests. It now also runs on pushes to `release/**` and `hotfix/**`, with pinned action versions and a 15-minute limit.
 
 ## 2026-12-12: "Download my data" export
 
