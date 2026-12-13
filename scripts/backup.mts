@@ -6,14 +6,16 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from
 import { homedir } from "node:os";
 import { join } from "node:path";
 import postgres from "postgres";
-import { backupName, backupsToPrune } from "./backup-files.mts";
+import { backupDir, backupName, backupsToPrune } from "./backup-files.mts";
 
 const KEEP = 14;
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 const liveUrl = process.env.DATABASE_URL;
 if (!liveUrl) throw new Error("DATABASE_URL is not set (see .env.example)");
-const dir = process.env.BACKUP_DIR ?? join(homedir(), "Documents", "Input Data", "XRFieldbook", "backups");
+const dir =
+  process.env.BACKUP_DIR ??
+  backupDir(join(homedir(), "Documents", "Input Data", "XRFieldbook"), decodeURIComponent(new URL(liveUrl).pathname.slice(1)));
 const pgBin = process.env.PG_BIN ?? "C:\\Program Files\\PostgreSQL\\18\\bin";
 
 // The Postgres tools read these, so the password stays off the command line and out of the logs.

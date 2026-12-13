@@ -1,4 +1,11 @@
 // File-name rules for scripts/backup.mts, kept apart so tests can import them without running a backup.
+import { join } from "node:path";
+
+/** Live (`fieldbook`) backups go in `backups`; any other database gets its own folder, so its backups never push live ones out of the newest 14. */
+export function backupDir(base: string, database: string): string {
+  return join(base, database === "fieldbook" ? "backups" : `backups-${database}`);
+}
+
 const FINISHED = /^fieldbook-\d{4}-\d{2}-\d{2}_\d{6}\.dump$/;
 
 /** fieldbook-2026-12-03_030000.dump in local time: readable at a glance, and sorts oldest first. */

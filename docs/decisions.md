@@ -19,6 +19,7 @@ All decisions made while working with Claude, newest first. This is the one deci
 - `/deploy` refuses to run without a `.env` in the live folder. The owner copies it in by hand; Claude never reads or writes `.env`.
 - Tailscale port 10000: the docs limit only Funnel's ports (443, 8443, 10000), so 10000 is safe either way. Tailnet only, never Funnel.
 - The nightly backup task still runs in the repo folder until the first deploy. It moves to the live folder before the dev `.env` switches to `fieldbook_dev`, so it never backs up the wrong database.
+- **Done the same day:** first deploy of `e119aab` (health OK, phone address OK); the nightly backup task moved to the live folder (a test run wrote a backup, result 0x0); `fieldbook_dev` created and migrated, 0 rows. Surprise: the `fieldbook` user can't create databases and the `postgres` password was lost, so it was reset through a one-minute "trust" window in `pg_hba.conf` (localhost only). The original file was put back byte for byte, and a no-password login was checked to fail. The owner typed the new password and keeps it; Claude never saw it.
 - CI keeps its own Postgres, migrations and browser tests. It now also runs on pushes to `release/**` and `hotfix/**`, with pinned action versions and a 15-minute limit.
 
 ## 2026-12-12: "Download my data" export

@@ -1,5 +1,13 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { backupName, backupsToPrune } from "../../scripts/backup-files.mts";
+import { backupDir, backupName, backupsToPrune } from "../../scripts/backup-files.mts";
+
+describe("backupDir", () => {
+  it("keeps live backups in backups/ and gives any other database its own folder", () => {
+    expect(backupDir("base", "fieldbook")).toBe(join("base", "backups"));
+    expect(backupDir("base", "fieldbook_dev")).toBe(join("base", "backups-fieldbook_dev"));
+  });
+});
 
 describe("backup file names", () => {
   it("names a backup by local date and time", () => {
