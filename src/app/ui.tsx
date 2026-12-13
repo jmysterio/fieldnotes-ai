@@ -60,6 +60,7 @@ const PATHS = {
   alert: "M12 4l9 16H3L12 4zM12 10v4M12 17v.5",
   chevron: "M9 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
 } as const;
 export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
   return (
@@ -83,6 +84,8 @@ const MESSAGES: Record<string, string> = {
   tripId: "That trip wasn't found. Go back and try again.",
   stopId: "That stop wasn't found. Refresh and try again.",
   sourceId: "That source wasn't found. Refresh and try again.",
+  shot: "Describe the shot in up to 200 characters.",
+  shotId: "That shot wasn't found. Refresh and try again.",
   name: "Give the destination a name (up to 200 characters).",
   town: "Town can be up to 200 characters.",
   latitude: "Latitude must be a number from -90 to 90.",
@@ -100,6 +103,10 @@ const SAVED: Record<string, string> = {
   stopAdded: "Stop added",
   stopMoved: "Stop moved",
   stopRemoved: "Stop removed",
+  shotAdded: "Shot added",
+  shotDone: "Shot ticked off",
+  shotUndone: "Shot back on the list",
+  shotRemoved: "Shot removed",
   destinationCreated: "Destination saved",
   destinationSaved: "Destination saved",
   destinationDeleted: "Destination deleted",

@@ -1,12 +1,12 @@
 import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addStop, deleteTrip, moveStop, removeStop, updateTrip } from "@/app/actions";
+import { addShot, addStop, deleteTrip, moveStop, removeShot, removeStop, setShotDone, updateTrip } from "@/app/actions";
 import { Band, button, DeleteForm, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { destinations, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { isId } from "@/lib/form";
 
 export default async function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
@@ -41,6 +41,9 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
         .where(inArray(sourceReferences.destinationId, stopPlaces.map((s) => s.destinationId)))
         .orderBy(desc(sourceReferences.checkedOn))
     : [];
+  const stopShots = stops.length
+    ? await db.select().from(shots).where(inArray(shots.stopId, stops.map((s) => s.id))).orderBy(asc(shots.createdAt))
+    : [];
   const sourceCount = (destinationId: string) => sources.filter((src) => src.destinationId === destinationId).length;
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -70,7 +73,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           ) : (
             <ol className="relative">
               {stops.map((s, i) => (
-                <li key={s.id} className="relative grid grid-cols-[48px_1fr] gap-4 pb-6">
+                <li key={s.id} id={`stop-${s.id}`} className="relative grid scroll-mt-4 grid-cols-[48px_1fr] gap-4 pb-6">
                   {i < stops.length - 1 && <span aria-hidden="true" className="absolute top-6 bottom-0 left-[22px] w-1 bg-route" />}
                   <span aria-hidden="true" className="z-[1] flex size-12 items-center justify-center rounded-full border-4 border-paper bg-route text-xl font-extrabold text-white tabular-nums">
                     {i + 1}
@@ -108,6 +111,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
                         </button>
                       </form>
                     </div>
+                    <ShotList tripId={trip.id} stopId={s.id} stop={i + 1} list={stopShots.filter((shot) => shot.stopId === s.id)} />
                   </div>
                 </li>
               ))}
@@ -206,5 +210,61 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
         </nav>
       </main>
     </>
+  );
+}
+
+/** The shots to get at one stop. Starts open once it has any, so ticking one off keeps it open. */
+function ShotList({ tripId, stopId, stop, list }: { tripId: string; stopId: string; stop: number; list: (typeof shots.$inferSelect)[] }) {
+  const done = list.filter((shot) => shot.done).length;
+  return (
+    <details open={list.length > 0} className="group mt-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+        <Icon name="chevron" className="size-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+        Shot list
+        <span className="text-sm font-medium text-muted tabular-nums">{list.length ? `${done} of ${list.length} done` : "none yet"}</span>
+      </summary>
+      {list.length > 0 && (
+        <ul className="border-t border-rule">
+          {list.map((shot) => (
+            <li key={shot.id} className="flex items-center gap-2 border-b border-rule py-1">
+              <form action={setShotDone}>
+                <input type="hidden" name="tripId" value={tripId} />
+                <input type="hidden" name="stopId" value={stopId} />
+                <input type="hidden" name="shotId" value={shot.id} />
+                {!shot.done && <input type="hidden" name="done" value="on" />}
+                <button
+                  type="submit"
+                  aria-pressed={shot.done}
+                  aria-label={`Got it: ${shot.text}`}
+                  className={`inline-flex size-11 shrink-0 items-center justify-center border border-band ${shot.done ? "bg-band text-white hover:bg-[#333]" : "bg-white hover:bg-paper"}`}
+                >
+                  {shot.done && <Icon name="check" />}
+                </button>
+              </form>
+              <span className={`min-w-0 flex-1 break-words ${shot.done ? "text-muted line-through" : ""}`}>{shot.text}</span>
+              <form action={removeShot}>
+                <input type="hidden" name="tripId" value={tripId} />
+                <input type="hidden" name="stopId" value={stopId} />
+                <input type="hidden" name="shotId" value={shot.id} />
+                <button type="submit" className={`${button} w-11 px-0`} aria-label={`Remove shot: ${shot.text}`}>
+                  <Icon name="remove" className="size-4" />
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form action={addShot} className="mt-2 flex gap-2">
+        <input type="hidden" name="tripId" value={tripId} />
+        <input type="hidden" name="stopId" value={stopId} />
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">New shot for stop {stop}</span>
+          <input name="shot" required maxLength={200} placeholder="Bike by the falls sign" className={input} />
+        </label>
+        <button type="submit" className={button} aria-label={`Add shot to stop ${stop}`}>
+          <Icon name="plus" className="size-4" /> Add
+        </button>
+      </form>
+    </details>
   );
 }

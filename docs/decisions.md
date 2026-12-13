@@ -2,6 +2,40 @@
 
 Smaller decisions made while working with Claude, newest first. Big ones get an ADR in `docs/adr/`. Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-12: "Download my data" export
+
+**Context:** the global rule says every app gets an export from day one. Fieldbook had only the nightly backup, which a person can't read.
+
+**Decided (owner):** build it tonight. A button at the bottom of the Trips page downloads `fieldbook-export-YYYY-MM-DD.json` from `/api/export`, which is owner-only, `no-store`, and read in one snapshot.
+
+**Assumed (change if wrong):**
+- **Private places are left out, as CLAUDE.md says for exports.** Their name, town, coordinates, notes and sources are left out, and so are the shots on their stops (shot text can name the place). Their stops show as `"Private place"`, and the file says how many places were left out. **Open question for the owner:** this file is a personal backup more than a content package. If you want private places in it, that's a small change, but it means the file can't be shared as-is.
+- Route links are included. A Google Maps link can encode a start address (home) if one was typed in. Flagged in the PR.
+- JSON, not CSV: one file keeps trips, stops and shots nested and readable. No import yet; the ids are kept so one can be written later.
+- No `audit_event` row (ARCHITECTURE plans one for exports). That table doesn't exist yet.
+
+## 2026-12-12: Shot list per stop (first part of C8)
+
+**Decided (owner):** build the shot list tonight, ahead of photos.
+
+**Assumed (change if wrong):**
+- Shots belong to a stop on a trip (`shots.stop_id` → `trip_stops`), not to the place, so the same falls can have different shots on different trips. They're deleted with their stop or trip.
+- A shot is a line of text (up to 200 characters) and a done flag, listed oldest first. No reordering, photos or notes yet. Reordering waits until a list gets long enough to need it.
+- The tick button sends the state it showed (`done=on` or nothing) instead of flipping it, so a double tap on a shaky phone can't undo itself.
+- After adding, ticking or removing a shot, the page lands back on that stop (`#stop-<id>`) instead of the top. Moving or removing a stop still jumps to the top, as before; that's a separate fix if it gets annoying.
+- The list starts closed when a stop has no shots and open once it has any.
+
+## 2026-12-12: How Tailscale phone access is built (C4)
+
+**Decided (owner):** build Tailscale access tonight. The only laptop change is `tailscale serve --https=8443` pointing at the app. Never Funnel.
+
+**Assumed (change if wrong):**
+- Port 8443, because the tailnet address's 443 already serves another app. That entry was checked before and after, and it's unchanged.
+- `npm run start:tailnet` listens on 127.0.0.1 only, so the app is no longer open to the whole home Wi-Fi. `start:lan` stays as a fallback until the owner's cell-data test passes, then it can go.
+- No login code change was needed. The probe on 2026-12-12 showed that `tailscale serve` keeps the browser's `Host` header and overwrites `X-Forwarded-Proto/Host/For` itself. Next reads the forwarded proto, so the cookie is `Secure` over Tailscale and stays non-Secure on plain-HTTP Wi-Fi. A regression test covers both.
+- Tailscale also sends `Tailscale-User-*` identity headers. The app ignores them and keeps its own password login.
+- Left out: starting the app automatically at sign-in, and the lid and sleep settings (C5).
+
 ## 2026-12-12: Phone checks use the production build
 
 **Decided (owner):** the owner's iPhone checks of a PR or release run on the production build (`npm run build && npm run start:lan`), not on `npm run dev:lan`.

@@ -6,7 +6,17 @@ Trips, images and stories worth keeping. A private trip, photo and story journal
 - Where we are: [docs/learning/STATUS.md](docs/learning/STATUS.md)
 - How it fits together: [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
-Built so far: owner login, trips with ordered stops and a route link, destinations with sources and a private flag, and a database backup. Next target: April 1, 2027 (see STATUS).
+Built so far: owner login, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export (bottom of the Trips page; a readable JSON file, private places left out), and a database backup. Next target: April 1, 2027 (see STATUS).
+
+## Phone access (Tailscale)
+
+The iPhone reaches the app over Tailscale at `https://<laptop>.<tailnet>.ts.net:8443`, on Wi-Fi or cell data. Only devices signed in to your tailnet can open it.
+
+- **One-time setup (done 2026-12-12):** `tailscale serve --bg --https=8443 http://127.0.0.1:3000`. Check it with `tailscale serve status`. The 443 entry belongs to another app; leave it alone.
+- **Run:** `npm run build`, then `npm run start:tailnet`. The app listens on the laptop only, so the home Wi-Fi can't reach it directly.
+- **Fallback:** `npm run start:lan` serves the same build on the home Wi-Fi at `http://<laptop Wi-Fi IP>:3000`.
+- **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and `npm run start:tailnet` is running.
+- **Roll back:** `tailscale serve --https=8443 off`, then use `start:lan`.
 
 ## Backups
 

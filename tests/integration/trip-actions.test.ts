@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/actions";
 import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db, sql } from "@/lib/db";
-import { destinations, sessions, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { destinations, sessions, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 
 // Server actions read the login cookie through next/headers; tests hand it whatever token they want.
 let token: string | undefined;
@@ -148,6 +148,59 @@ describe("stops", () => {
     const to = await redirectOf(actions.addStop(form({ tripId, destinationId: crypto.randomUUID() })));
     expect(to).toBe(`/trips/${tripId}?error=destinationId`);
     expect(await stopsOf(tripId)).toHaveLength(0);
+  });
+});
+
+describe("shot list", () => {
+  beforeEach(signIn);
+  const shotsOf = (stopId: string) => db.select().from(shots).where(eq(shots.stopId, stopId)).orderBy(asc(shots.createdAt));
+  async function tripWithStop() {
+    const tripId = await newTrip();
+    await redirectOf(actions.addStop(form({ tripId, destinationId: await newDestination() })));
+    const [stop] = await stopsOf(tripId);
+    return { tripId, stopId: stop.id };
+  }
+
+  it("adds shots to a stop in order, ticks one, unticks it, and removes one", async () => {
+    const { tripId, stopId } = await tripWithStop();
+    const back = (saved: string) => `/trips/${tripId}?saved=${saved}#stop-${stopId}`; // lands on the stop, not the top
+    expect(await redirectOf(actions.addShot(form({ tripId, stopId, shot: "  Falls from the lower deck  " })))).toBe(back("shotAdded"));
+    await redirectOf(actions.addShot(form({ tripId, stopId, shot: "Bike at the trailhead sign" })));
+    const [first, second] = await shotsOf(stopId);
+    expect([first.text, second.text, first.done]).toEqual(["Falls from the lower deck", "Bike at the trailhead sign", false]);
+
+    expect(await redirectOf(actions.setShotDone(form({ tripId, stopId, shotId: first.id, done: "on" })))).toBe(back("shotDone"));
+    await redirectOf(actions.setShotDone(form({ tripId, stopId, shotId: first.id, done: "on" }))); // a double tap leaves it ticked
+    expect((await shotsOf(stopId))[0].done).toBe(true);
+    expect(await redirectOf(actions.setShotDone(form({ tripId, stopId, shotId: first.id })))).toBe(back("shotUndone"));
+    expect((await shotsOf(stopId))[0].done).toBe(false);
+
+    expect(await redirectOf(actions.removeShot(form({ tripId, stopId, shotId: second.id })))).toBe(back("shotRemoved"));
+    expect((await shotsOf(stopId)).map((s) => s.text)).toEqual(["Falls from the lower deck"]);
+  });
+
+  it("refuses an empty or too-long shot, a stop from another trip, and junk ids", async () => {
+    const { tripId, stopId } = await tripWithStop();
+    const other = await tripWithStop();
+    expect(await redirectOf(actions.addShot(form({ tripId, stopId, shot: "   " })))).toBe(`/trips/${tripId}?error=shot`);
+    expect(await redirectOf(actions.addShot(form({ tripId, stopId, shot: "x".repeat(201) })))).toBe(`/trips/${tripId}?error=shot`);
+    expect(await redirectOf(actions.addShot(form({ tripId, stopId: other.stopId, shot: "Wrong trip" })))).toBe(`/trips/${tripId}?error=stopId`);
+    expect(await redirectOf(actions.addShot(form({ tripId, stopId: crypto.randomUUID(), shot: "Gone" })))).toBe(`/trips/${tripId}?error=stopId`);
+    expect(await redirectOf(actions.setShotDone(form({ tripId, shotId: "junk", done: "on" })))).toBe(`/trips/${tripId}?error=shotId`);
+    expect(await redirectOf(actions.removeShot(form({ tripId, shotId: "junk" })))).toBe(`/trips/${tripId}?error=shotId`);
+    expect(await db.$count(shots)).toBe(0);
+  });
+
+  it("removing a stop or deleting the trip takes its shots with it", async () => {
+    const { tripId, stopId } = await tripWithStop();
+    await redirectOf(actions.addShot(form({ tripId, stopId, shot: "Overlook" })));
+    await redirectOf(actions.removeStop(form({ tripId, stopId })));
+    expect(await db.$count(shots)).toBe(0);
+
+    const next = await tripWithStop();
+    await redirectOf(actions.addShot(form({ tripId: next.tripId, stopId: next.stopId, shot: "Overlook" })));
+    await redirectOf(actions.deleteTrip(form({ tripId: next.tripId, confirm: "on" })));
+    expect(await db.$count(shots)).toBe(0);
   });
 });
 
