@@ -2,12 +2,17 @@
 
 Personal trip, photo and story journal for motorcycle exploration in Northeast Ohio. One owner. Runs on the owner's Windows laptop, used from an iPhone over Tailscale (ADR-0004; the home Wi-Fi scripts stay as a fallback until the owner's cell-data test passes). Repo slug `fieldnotes-ai` (product name not cleared yet).
 
-**Read first, every session:** `PHILOSOPHY.md` → `docs/learning/STATUS.md` → `docs/architecture/ARCHITECTURE.md`. Big decisions live in `docs/adr/`, smaller ones in `docs/decisions.md` (newest first), and the full spec is in `docs/product/PROJECT-SPECIFICATION.md`. Keep v1 to the slice in PHILOSOPHY.md. Vision items wait for their phase.
+**Read first, every session:** `PHILOSOPHY.md` → `docs/learning/STATUS.md` → `ARCHITECTURE.md` (how it runs now; the original design is `docs/architecture/ARCHITECTURE.md`). Decisions go in `docs/decisions.md` (newest first), the one decision log. `docs/adr/` holds the first four big decisions as history; no new ADRs (owner, 2026-12-13). The full spec is in `docs/product/PROJECT-SPECIFICATION.md`. Keep v1 to the slice in PHILOSOPHY.md. Vision items wait for their phase.
 **UI work:** read `PRODUCT.md` and `DESIGN.md` (Valley Park Brochure: black band, warm paper, route red only on the route) and the brief in `.impeccable/surfaces/` first. This project's design file wins over the global dark-first design taste (owner, 2026-12-12).
 
+## Process
+Follow DEVOPS.md for branches, features, releases and deploys. Architecture: ARCHITECTURE.md. Feature specs: docs/requirements/features/.
+
 ## Commands
-- `npm run dev:lan`: live-reloading server for laptop and iPhone on home Wi-Fi (http://<laptop Wi-Fi IP>:3000). Use it while Claude builds; edits show on a page refresh, no restart. Not for the owner's phone checks (see Phone checks). Claude can start it with the `app-lan` config in `.claude/launch.json`.
-- `npm run build && npm run start:tailnet`: the production build, listening on the laptop only (127.0.0.1:3000). The phone reaches it at `https://<laptop>.<tailnet>.ts.net:8443` through `tailscale serve` (README, Phone access). Use it for every owner phone check of a PR or release. It doesn't reload on edits: stop it, rebuild from the branch being checked, and start it again. `npm run start:lan` is the same build on the home Wi-Fi, kept as a fallback.
+- **Live and dev are separate (owner, 2026-12-13).** The live app runs from `%USERPROFILE%\Apps\fieldnotes-ai-live` on port 3000 (`https://<laptop>.<tailnet>.ts.net:8443`), started by the Windows task "XR Fieldbook app". Only `/deploy` changes it. The repo folder is dev: port 3001 and the `fieldbook_dev` database. From the first `/deploy` on, never run the live app from the repo folder: rebuilding there swaps the files under it (on 2026-12-13 a build left the running live app without its CSS until a restart).
+- `npm run dev:lan`: live-reloading dev server for laptop and iPhone on home Wi-Fi (http://<laptop Wi-Fi IP>:3001). Use it while Claude builds; edits show on a page refresh, no restart. Not for the owner's phone checks (see Phone checks). Claude can start it with the `app-lan` config in `.claude/launch.json`.
+- `npm run build && npm run start:check`: the production build of the branch being checked, on the laptop only (127.0.0.1:3001). The phone reaches it at `https://<laptop>.<tailnet>.ts.net:10000` through `tailscale serve`. Use it for every owner phone check of a release branch. It doesn't reload on edits: stop it, rebuild, and start it again.
+- `npm run start:tailnet`: the live app's start command (127.0.0.1:3000). The task runs it in the live folder. `npm run start:lan` is the same on the home Wi-Fi, kept as a fallback.
 - `npm test`: Vitest unit and integration tests (always against `TEST_DATABASE_URL`). `npm run e2e`: Playwright, needs `npm run build` first.
 - `npm run lint`, `npm run typecheck`
 - `npm run db:generate` after changing `src/lib/db/schema.ts`, then `npm run db:migrate` and `npm run db:migrate:test`
@@ -16,15 +21,14 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 - Next.js 16 differs from older versions. Check `node_modules/next/dist/docs/` before using an API (see AGENTS.md).
 
 ## Who does what
-- Claude writes all code. Every change goes on its own branch and PR. Never commit to main directly.
-- **Release branches (owner, 2026-12-12):** when changes are batched, their PRs merge into `release/<date>`, the owner checks the app from that branch on the iPhone, and then it merges into main with a merge commit. Delete the release branch on GitHub and locally right after it merges into main.
+- Claude writes all code. Branches, release PRs and deploys follow DEVOPS.md (adopted 2026-12-13): one `release/YYYY-MM-DD` branch per work session, small commits straight on it, a PR into main that the owner checks on the iPhone (`start:check`) and merges with a merge commit, then `/deploy`. Never commit or push to main directly.
 - **Build mode (owner, 2026-12-12).** No end-of-phase quizzes or hands-on fixes. The owner learns by asking questions while we build. Answer them in plain words; the owner is new to backend. "Teach me" switches to a lesson (diagram, plain explanation, optional quiz).
 - **End of every phase:** a short plain-words summary of what changed, plus anything not yet checked on the real iPhone.
 - **Never leave main broken.** Failure demos only happen inside tests or a throwaway branch.
 - Update `docs/learning/STATUS.md` at the end of each phase. Never claim tests, CI, backup, restore or deploy succeeded without evidence.
 
 ## Phone checks
-This app runs on the iPhone, so the global phone-apps guide applies. After every visual change: open it at 393 px in the Claude browser, review it against `DESIGN.md`, fix what you find, then give the owner a QR code to the running app's Tailscale address (`tailscale serve status` shows it). The Claude browser blocks scripts on the `ts.net` address, so do the 393 px check on `http://localhost:3000`, which is the same build. Never make the owner type a URL.
+This app runs on the iPhone, so the global phone-apps guide applies. After every visual change: open it at 393 px in the Claude browser, review it against `DESIGN.md`, fix what you find, then give the owner a QR code to the dev check's Tailscale address (port 10000; `tailscale serve status` shows it). The Claude browser blocks scripts on the `ts.net` address, so do the 393 px check on `http://localhost:3001`, which is the same build. Never make the owner type a URL.
 
 **The owner's phone checks run on the production build, never the dev server (owner, 2026-12-12).** The dev server once got stuck reloading about 4 times a second, which reloaded the phone mid-sign-in (`docs/decisions.md`). If the dev server loops like that while building, stop it, delete the `.next\dev` folder (its cache), and start it again (not yet tried).
 

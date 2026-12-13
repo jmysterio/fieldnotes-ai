@@ -13,12 +13,15 @@ Built so far: owner login, trips with ordered stops, a route link and a shot lis
 The iPhone reaches the app over Tailscale at `https://<laptop>.<tailnet>.ts.net:8443`, on Wi-Fi or cell data. Only devices signed in to your tailnet can open it.
 
 - **One-time setup (done 2026-12-12):** `tailscale serve --bg --https=8443 http://127.0.0.1:3000`. Check it with `tailscale serve status`. The 443 entry belongs to another app; leave it alone.
-- **Run:** `npm run build`, then `npm run start:tailnet`. The app listens on the laptop only, so the home Wi-Fi can't reach it directly.
+- **Run:** the live app runs from its own folder (`%USERPROFILE%\Apps\fieldnotes-ai-live`) and is updated only by `/deploy` (`scripts/deploy.ps1`, see DEVOPS.md). It listens on the laptop only (127.0.0.1:3000), so the home Wi-Fi can't reach it directly. Start it by hand with `Start-ScheduledTask -TaskName 'XR Fieldbook app'`.
+- **Checking a release branch on the phone:** `npm run build`, then `npm run start:check` in the repo folder, and open `https://<laptop>.<tailnet>.ts.net:10000`. One-time setup (done 2026-12-13): `tailscale serve --bg --https=10000 http://127.0.0.1:3001`.
 - **Fallback:** `npm run start:lan` serves the same build on the home Wi-Fi at `http://<laptop Wi-Fi IP>:3000`.
-- **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and `npm run start:tailnet` is running.
-- **Roll back:** `tailscale serve --https=8443 off`, then use `start:lan`.
+- **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and the task "XR Fieldbook app" is running (`<live folder>\.deploy\app.log` has its output).
+- **Roll back:** `powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1 -Rollback` for a bad deploy. To drop Tailscale: `tailscale serve --https=8443 off` (and `--https=10000 off`), then use `start:lan`.
 
 ## Backups
+
+Each folder backs up the database its `.env` points at: run it in the live folder (`%USERPROFILE%\Apps\fieldnotes-ai-live`) for the real data. In the repo folder it backs up the dev database. `/deploy` takes one before every deploy.
 
 `npm run db:backup` saves one copy of the database to `Documents\Input Data\XRFieldbook\backups\` as `fieldbook-<date>_<time>.dump` and keeps the newest 14. It writes a `.tmp` file, checks that it reads back, and only then renames it, so a failed run leaves nothing half-written. Override the folder with `BACKUP_DIR` and the Postgres tools folder with `PG_BIN` (default `C:\Program Files\PostgreSQL\18\bin`).
 
