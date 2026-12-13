@@ -19,10 +19,16 @@ XR Fieldbook: a private trip, photo and story journal for one owner's motorcycle
   Register-ScheduledTask -TaskName 'XR Fieldbook app' -Action $action -Settings $settings
   ```
   Remove it with `Unregister-ScheduledTask -TaskName 'XR Fieldbook app'`.
+- **First deploy (one time, in this order; delete this list when done):**
+  1. In the repo folder, `npm run db:backup` (it still points at the live database).
+  2. Stop the app running from the repo folder. If it still answers on 3000, `/deploy` reports "Already live and healthy" and never starts the live folder's copy.
+  3. `/deploy`. It clones the live folder, then stops with "No .env". The owner copies the repo's `.env` into the live folder, then runs `/deploy` again.
+  4. Point the "XR Fieldbook nightly backup" task's working folder at the live folder.
+  5. Only then: create `fieldbook_dev`, point the repo's `.env` at it, and run `npm run db:migrate` there.
 
 ## Stack
 - Language and framework: TypeScript, Next.js 16 (App Router, server actions), React 19, Tailwind 4.
-- Database: PostgreSQL 18, a local Windows service listening on localhost only. Live: `fieldbook`. Dev: `fieldbook_dev`. Tests: the database in `TEST_DATABASE_URL`.
+- Database: PostgreSQL 18, a local Windows service listening on localhost only. Live: `fieldbook`. Dev: `fieldbook_dev` (not switched yet: until first-deploy step 5 is done, the repo folder still uses the live database). Tests: the database in `TEST_DATABASE_URL`.
 - Key libraries: Drizzle ORM + drizzle-kit (schema and migrations), postgres.js, Vitest, Playwright.
 
 ## Folders
