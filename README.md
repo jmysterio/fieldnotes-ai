@@ -21,7 +21,7 @@ The iPhone reaches the app over Tailscale at `https://<laptop>.<tailnet>.ts.net:
 
 ## Backups
 
-Each folder backs up the database its `.env` points at: run it in the live folder (`%USERPROFILE%\Apps\fieldnotes-ai-live`) for the real data. In the repo folder it backs up the dev database. `/deploy` takes one before every deploy.
+Each folder backs up the database its `.env` points at: run it in the live folder (`%USERPROFILE%\Apps\fieldnotes-ai-live`) for the real data. In the repo folder it backs up the dev database into its own folder, `backups-fieldbook_dev\`, so dev backups never push live ones out. `/deploy` takes one before every deploy.
 
 `npm run db:backup` saves one copy of the database to `Documents\Input Data\XRFieldbook\backups\` as `fieldbook-<date>_<time>.dump` and keeps the newest 14. It writes a `.tmp` file, checks that it reads back, and only then renames it, so a failed run leaves nothing half-written. Override the folder with `BACKUP_DIR` and the Postgres tools folder with `PG_BIN` (default `C:\Program Files\PostgreSQL\18\bin`).
 
