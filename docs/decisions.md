@@ -194,7 +194,7 @@ Sizes come from the app's saved export specs (`src/lib/export-specs.ts`, last ch
   - This takes over the plan's one AI task (`draftTripStory`) and grows it into post drafts, with the same rules: it only uses the saved research and notes, never invents places or facts, the owner previews what gets sent, and the $2/month cap stays.
   - Pasted web text is treated as data, never as instructions (a page can hide text aimed at the AI).
   - Drafts get rewritten in the owner's words, never copied straight from the research.
-  - Before anyone trusts it: a test set of 10–20 sample trips with pass/fail rules, including one prompt-injection attempt (`build-ideas/guides/ai-features.md`).
+  - Before anyone trusts it: a test set of 10–20 sample trips with pass/fail rules, including one prompt-injection attempt (`agent-hub/guides/ai-features.md`, formerly build-ideas).
 
 **Left out:**
 - Auto-posting. It doesn't need paid verified accounts, but the platforms' approval process and setup aren't worth it for one person.
