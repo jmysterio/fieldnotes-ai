@@ -11,6 +11,13 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "tests/e2e",
   use: { baseURL: `http://localhost:${PORT}`, ...devices["iPhone 15"], browserName: "chromium" },
+  // Screenshot checks compare pages to saved pictures. They run in CI's "Screenshots" job, inside the
+  // pinned Playwright image (same browser and fonts every run) on a fresh database, so empty pages stay empty.
+  expect: { toHaveScreenshot: { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01 } },
+  projects: [
+    { name: "e2e", testIgnore: /screenshots\.spec\.ts/ },
+    { name: "screenshots", testMatch: /screenshots\.spec\.ts/ },
+  ],
   webServer: {
     command: `npm run start -- -p ${PORT}`, // needs `npm run build` first
     url: `http://localhost:${PORT}/api/health`,
