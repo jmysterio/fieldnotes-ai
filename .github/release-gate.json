@@ -4,7 +4,8 @@
   "poll_seconds": 30,
   "required_checks": [
     "check",
-    "Secret scan (blocking)"
+    "Secret scan (blocking)",
+    "Screenshots"
   ],
   "visual_paths": [
     "src/app/*.tsx",

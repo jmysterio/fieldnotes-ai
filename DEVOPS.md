@@ -62,6 +62,7 @@ Run locally before every push, and in CI (`.github/workflows/`):
 | Check | Where | Blocks deploy? |
 |---|---|---|
 | Lint, type check, tests, build | `ci.yml` | Yes |
+| Screenshots at iPhone size (login, empty Trips, empty Destinations) | `ci.yml` "Screenshots" job, in the pinned Playwright image | Yes. New saved pictures: run CI by hand with `update_screenshots` ticked |
 | Secret scan (gitleaks) | `security.yml` + pre-commit if installed | Yes |
 | Dependency audit | `security.yml` | No, advisory: shows in the PR |
 | Dependabot alerts | GitHub settings (free) | No |
