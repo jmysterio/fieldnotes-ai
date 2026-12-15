@@ -30,7 +30,7 @@ Bug in the live app: `/hotfix`. Where things stand: `/status`.
 - More than one unmerged release branch: ask me which one is active.
 - Small fixes, tweaks and copy changes go straight onto the release branch as small commits.
 - A new feature I discuss with Claude, and each parallel agent's work, gets its own `feature/<name>` branch off the release branch, with a PR into it.
-- The release gate (`.github/workflows/release-gate.yml`) merges a feature PR into the release branch on its own when every gate check passes, and otherwise leaves one comment saying what stopped it. Until I turn it on (`dry_run` in `.github/release-gate.json`), it only reports. Claude also merges one when I ask. A release PR into `main` is always mine to review and merge.
+- The release gate (`.github/workflows/release-gate.yml`) merges a feature PR into the release branch on its own when every gate check passes, and otherwise leaves one comment saying what stopped it. Setting `dry_run` to `true` in `.github/release-gate.json` puts it back to report-only. Claude also merges one when I ask. A release PR into `main` is always mine to review and merge.
 - Never push to `main`, force-push, or use `--no-verify`. The hooks block these. Never work around a hook.
 
 ## Features need approved acceptance criteria

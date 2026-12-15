@@ -15,6 +15,7 @@ All decisions made while working with Claude, newest first. This is the one deci
 - Visual PRs (files under `visual_paths` in `.github/release-gate.json`) always wait for the owner's phone check.
 - Sign-in, session and password files count as sensitive along with the `DEVOPS.md` list, so the gate never merges them.
 - The gate starts in report-only mode (`dry_run: true`). It's turned on in its own PR after the first live test.
+- 2026-12-15: turned on after the first live test, where it refused a test PR and said why.
 
 ## 2026-12-13: Adopted the DevOps baseline
 
