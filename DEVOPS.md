@@ -23,12 +23,14 @@ Bug in the live app: `/hotfix`. Where things stand: `/status`.
 |---|---|---|---|
 | `main` | - | - | Live code. Changes only through a PR I merge. |
 | `release/YYYY-MM-DD` | `main` | `main` | Me, on GitHub |
-| `feature/<name>` (parallel agents only) | release branch | release branch | Claude, after checks and my OK |
+| `feature/<name>` | release branch | release branch | The release gate when every gate check passes, me, or Claude when I ask it to |
 | `hotfix/<name>` | `main` | `main` | Me, on GitHub |
 
 - One release branch per work session. A session is a body of work, not a calendar day. Resume an unmerged release branch instead of making a new one because the date changed.
 - More than one unmerged release branch: ask me which one is active.
-- Small work goes straight onto the release branch as small commits. No feature branches unless agents run in parallel.
+- Small fixes, tweaks and copy changes go straight onto the release branch as small commits.
+- A new feature I discuss with Claude, and each parallel agent's work, gets its own `feature/<name>` branch off the release branch, with a PR into it.
+- The release gate (`.github/workflows/release-gate.yml`) merges a feature PR into the release branch on its own when every gate check passes, and otherwise leaves one comment saying what stopped it. Until I turn it on (`dry_run` in `.github/release-gate.json`), it only reports. Claude also merges one when I ask. A release PR into `main` is always mine to review and merge.
 - Never push to `main`, force-push, or use `--no-verify`. The hooks block these. Never work around a hook.
 
 ## Features need approved acceptance criteria
@@ -51,6 +53,8 @@ Even mid-session, Claude explains what, why and the risk, then waits for my OK b
 - Adding a paid service, or anything that could cost money.
 - Adding a big new dependency. Small ones are fine: list them in the PR.
 
+The release gate never merges a PR that touches this list (by the paths under `sensitive_paths` in `.github/release-gate.json`), links no approved `.feature` file, or meets an open critical or high Dependabot alert. Those wait for me. A new dependency can't be spotted by path, so the gate leaves that one to the PR's Sensitive changes section.
+
 ## Checks
 
 Run locally before every push, and in CI (`.github/workflows/`):
@@ -61,6 +65,7 @@ Run locally before every push, and in CI (`.github/workflows/`):
 | Secret scan (gitleaks) | `security.yml` + pre-commit if installed | Yes |
 | Dependency audit | `security.yml` | No, advisory: shows in the PR |
 | Dependabot alerts | GitHub settings (free) | No |
+| Release gate | `release-gate.yml`, 5 minutes after a feature PR into a release branch opens | No: it decides whether that PR merges into the release branch |
 
 - GitHub can't block merging a red PR on a free private repo. Don't merge until CI is green. If one slips through, `deploy.ps1` refuses to deploy it.
 - Never claim a test passed if it didn't run. List untested scenarios in the PR.
@@ -82,7 +87,7 @@ Run locally before every push, and in CI (`.github/workflows/`):
 They burn plan limits, so they're never the default.
 1. Each agent gets its own `feature/<name>` branch in its own git worktree, branched from the release branch (superpowers: using-git-worktrees).
 2. Before starting, list the files each agent expects to touch. If two agents need the same shared file (schema, routing, global styles, package files, config, CI), do that shared part first, alone, then start the others on top of it.
-3. Merge feature branches into the release branch one at a time, each after my OK. Update each branch from the release branch and re-run the tests before merging. Passing alone doesn't mean passing together.
+3. Merge feature branches into the release branch one at a time: the release gate does it when every gate check passes, and otherwise only when I ask. Update each branch from the release branch and re-run the tests before merging. Passing alone doesn't mean passing together.
 4. Merge conflicts: never pick a side blindly. Simple conflicts: keep both intents, re-run the tests, explain it in the commit. Conflicts about behavior, data, or security: stop, explain the options, and ask me.
 
 ## Records
