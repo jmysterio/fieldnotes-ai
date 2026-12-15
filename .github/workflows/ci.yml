@@ -6,6 +6,11 @@ on:
     branches: [main, "release/**", "hotfix/**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      update_screenshots:
+        description: "Make new saved screenshots (download them from the run, then commit them)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,3 +51,50 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  # Screenshot checks at iPhone size. Runs inside the pinned Playwright image so the browser and
+  # fonts are the same every run. About 5 extra Actions minutes per run.
+  screenshots:
+    name: Screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fieldbook
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: fieldbook_test
+        options: >-
+          --health-cmd "pg_isready -U fieldbook"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://fieldbook:ci-only-password@postgres:5432/fieldbook_test
+      TEST_DATABASE_URL: postgres://fieldbook:ci-only-password@postgres:5432/fieldbook_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate:test
+      - run: npm run build
+      - if: ${{ !inputs.update_screenshots }}
+        run: npm run screenshots
+      - if: ${{ inputs.update_screenshots }}
+        run: npm run screenshots -- --update-snapshots=all
+      - if: ${{ inputs.update_screenshots }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new-screenshots
+          path: tests/e2e/screenshots.spec.ts-snapshots/
+          if-no-files-found: error
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshot-differences
+          path: test-results/
+          if-no-files-found: ignore
