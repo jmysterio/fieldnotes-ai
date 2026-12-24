@@ -6,7 +6,11 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 **UI work:** read `PRODUCT.md` and `DESIGN.md` (Valley Park Brochure: black band, warm paper, route red only on the route) and the brief in `.impeccable/surfaces/` first. This project's design file wins over the global dark-first design taste (owner, 2026-12-12).
 
 ## Process
-Follow DEVOPS.md for branches, features, releases and deploys. Architecture: ARCHITECTURE.md. Feature specs: docs/requirements/features/.
+Follow Agent Hub, the shared process for all my repos. `AGENT-HUB.md` names the version this repo uses and links to it.
+On the laptop, Agent Hub is at `~/Documents/Repositories/agent-hub`. Branches, features, releases and deploys: its `devops/template/DEVOPS.md`. Stories and agents: its `AGILE-PROCESS.md`.
+Small tweaks for this repo only go in this repo's own files, like this CLAUDE.md. Shared changes go into Agent Hub, not here.
+Never edit the version line in `AGENT-HUB.md` by hand: Agent Hub opens a pull request for each new version.
+This repo's own rules, on top of Agent Hub's: the **What's different here** section of this repo's `DEVOPS.md`.
 
 ## Commands
 - **Live and dev are separate (owner, 2026-12-13).** The live app runs from `%USERPROFILE%\Apps\fieldnotes-ai-live` on port 3000 (`https://<laptop>.<tailnet>.ts.net:8443`), started by the Windows task "XR Fieldbook app". Only `/deploy` changes it. The repo folder is dev: port 3001 and the empty `fieldbook_dev` database (switched 2026-12-13). Never run the live app from the repo folder: rebuilding there swaps the files under it (on 2026-12-13 a build left the running live app without its CSS until a restart).
