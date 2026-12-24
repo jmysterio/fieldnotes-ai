@@ -6,7 +6,7 @@ Trips, images and stories worth keeping. A private trip, photo and story journal
 - Where we are: [docs/learning/STATUS.md](docs/learning/STATUS.md)
 - How it fits together: [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
-Built so far: owner login, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export (bottom of the Trips page; a readable JSON file, or a ZIP with photos, private places and route links left out; `docs/export-format.md`), photos per trip (small copies, no location data), a timeline of each trip, a content board with checklists, drafts for posts by copy and paste (no paid AI), a photo ZIP for a post, trip status and ride reports, research per destination, a guard that refuses home words, and a database backup. Next target: April 1, 2027 (see STATUS).
+Built so far: owner login, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export (bottom of the Trips page; a readable JSON file, or a ZIP with photos, private places and route links left out; `docs/export-format.md`), photos per trip (small copies, no location data), a timeline of each trip, a content board with checklists, drafts for posts by copy and paste (no paid AI), a photo ZIP for a post, a route map that starts from a public place, trip status and ride reports, research per destination, a guard that refuses home words, and a database backup. Next target: April 1, 2027 (see STATUS).
 
 ## Phone access (Tailscale)
 
@@ -18,6 +18,13 @@ The iPhone reaches the app over Tailscale at `https://<laptop>.<tailnet>.ts.net:
 - **Fallback:** `npm run start:lan` serves the same build on the home Wi-Fi at `http://<laptop Wi-Fi IP>:3000`.
 - **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and the task "XR Fieldbook app" is running (`<live folder>\.deploy\app.log` has its output).
 - **Roll back:** `powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1 -Rollback` for a bad deploy. To drop Tailscale: `tailscale serve --https=8443 off` (and `--https=10000 off`), then use `start:lan`.
+
+## Route map
+
+The Map panel on a trip needs two settings in the environment file of each folder (dev and live). Without them it shows a plain list of stops.
+
+- `GOOGLE_MAPS_EMBED_KEY`: a key from Google Cloud that is allowed to use only the **Maps Embed API**. Google lists that API as [free, with no limits](https://developers.google.com/maps/documentation/embed/usage-and-billing), but [wants billing turned on](https://developers.google.com/maps/documentation/embed/get-api-key) for the project. Limit the key to the app's own web address too, because a browser can always see it.
+- `MAP_PROXY_START`: the public place routes start from. Never home. It's sent to Google with the public stops when you press "Show the map".
 
 ## Backups
 

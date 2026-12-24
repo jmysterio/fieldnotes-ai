@@ -41,6 +41,7 @@ docs/             decisions, recovery, feature specs, product and learning notes
 - What's stored: owner sessions, trips, stops, destinations (with a private flag), source links and shot lists. Photos: two small copies each in `PHOTO_DATA_DIR`, outside the repo; the database holds the time, camera, stop label and clock fix. Code: `src/lib/photos/`.
 - Backups: the Windows task "XR Fieldbook nightly backup" runs `npm run db:backup` at 3 a.m. into `Documents\Input Data\XRFieldbook\backups\` (newest 14 kept). `/deploy` takes one before every deploy.
 - Restore steps: README, Backups section. General recovery: `docs/recovery.md`.
+- Route map: `src/lib/route-map.ts` builds the address of Google's embedded map from public stops only, starting at `MAP_PROXY_START`. The browser loads it when asked.
 - Export: "Download my data" on the Trips page (`/api/export`, versioned JSON, or a ZIP with photos; layout in `docs/export-format.md`; private places and route links left out; stops if the text names a private place).
 
 ## Outside services and keys

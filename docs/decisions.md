@@ -2,6 +2,16 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Route map (master plan Phase 7)
+
+**Assumed (change if wrong):**
+- The map loads only after "Show the map" is pressed. Opening a trip sends Google nothing.
+- A stop needs a town or coordinates to be on the map. The plan says "name, town"; a name alone could land in another state.
+- Past Google's limit of 20 stops between start and end, the ones just before the last are skipped, and the page says so.
+- The stop list is always there, because the app can't tell when Google's map fails to load.
+
+**Cost:** Google lists the Maps Embed API as free with no limits, but the project needs billing turned on. That's the owner's choice to make.
+
 ## 2026-12-23: Backups and restore (master plan Phase 6)
 
 **Assumed (change if wrong):**
