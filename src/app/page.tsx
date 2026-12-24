@@ -6,6 +6,7 @@ import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { destinations, trips, tripStops } from "@/lib/db/schema";
+import { backupNote } from "@/lib/backups";
 import { tripCovers } from "@/lib/photos";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -20,7 +21,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .from(tripStops)
     .innerJoin(destinations, eq(destinations.id, tripStops.destinationId))
     .orderBy(asc(tripStops.position));
-  const covers = await tripCovers();
+  const [covers, backup] = await Promise.all([tripCovers(), backupNote()]);
   const stopNames = (tripId: string) => stops.filter((s) => s.tripId === tripId).map((s) => s.name);
 
   return (
@@ -93,6 +94,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 <Icon name="download" className="size-4" /> Data and photos
               </a>
             </div>
+            <p className={`mt-4 text-sm ${backup.late ? "font-semibold" : "text-muted"}`}>{backup.text}</p>
           </section>
         </div>
       </main>

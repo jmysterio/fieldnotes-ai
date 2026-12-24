@@ -28,6 +28,6 @@ export default defineConfig({
     command: `npm run start -- -p ${PORT}`, // needs `npm run build` first
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: false,
-    env: { DATABASE_URL: process.env.TEST_DATABASE_URL!, OWNER_PASSWORD_HASH: E2E_HASH, HOME_REDACTION_TERMS: "zzhometown", PHOTO_DATA_DIR: PHOTOS, ANTHROPIC_API_KEY: "" },
+    env: { DATABASE_URL: process.env.TEST_DATABASE_URL!, OWNER_PASSWORD_HASH: E2E_HASH, HOME_REDACTION_TERMS: "zzhometown", PHOTO_DATA_DIR: PHOTOS, ANTHROPIC_API_KEY: "", BACKUP_DIR: join(tmpdir(), "fieldbook-e2e-no-backups") },
   },
 });

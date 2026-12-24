@@ -49,6 +49,7 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 900 }], ["pho
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Closed bridge. My words.");
 
     await page.goto("/");
+    await expect(page.getByText("No backup found.")).toBeVisible();
     if (process.env.SHOTS) await page.locator("section[aria-labelledby=your-data]").screenshot({ path: `${process.env.SHOTS}/your-data-${name}.png` });
     const everything = page.waitForEvent("download");
     await page.getByRole("link", { name: "Data and photos" }).click();

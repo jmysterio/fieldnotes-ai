@@ -20,6 +20,7 @@
     "db:migrate:test": "node scripts/migrate.mts --test",
     "db:backup": "node scripts/backup.mts",
     "photos:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-photos.mts",
+    "db:restore": "node scripts/restore.mts",
     "db:restore-drill": "node scripts/backup.mts --drill",
     "owner:password": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/set-owner-password.mts"
   },
