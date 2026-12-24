@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addShot, addStop, deleteTrip, moveStop, removeShot, removeStop, setShotDone, setTripCompleted, updateTrip } from "@/app/actions";
 import { KeepForm } from "@/app/keep-form";
+import { TripPhotos } from "./photos";
 import { Band, button, DeleteForm, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
@@ -152,7 +153,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
             </div>
           )}
 
-
+          <TripPhotos tripId={trip.id} stops={stops.map((s, i) => ({ id: s.id, label: `Stop ${i + 1}: ${s.name}` }))} />
         </section>
 
         <aside aria-labelledby="sources" className="flex flex-col gap-4 lg:col-start-3 lg:row-span-2 lg:row-start-1">
@@ -197,8 +198,9 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           </KeepForm>
         </aside>
 
-        <div className="lg:col-start-2 lg:row-start-2">
+        <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-2">
           <DeleteForm action={deleteTrip} hidden={{ tripId: trip.id }} what="trip" />
+          <p className="text-sm text-muted">Its stops, shot lists and photo copies go with it.</p>
         </div>
 
         <nav aria-labelledby="all-trips" className="lg:col-start-1 lg:row-span-2 lg:row-start-1">

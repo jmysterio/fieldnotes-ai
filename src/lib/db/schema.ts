@@ -1,4 +1,4 @@
-import { boolean, date, doublePrecision, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, doublePrecision, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // The cookie holds a random token; only its SHA-256 is stored, so a DB leak can't be replayed as a login.
 export const sessions = pgTable("sessions", {
@@ -65,6 +65,46 @@ export const sourceReferences = pgTable("source_references", {
   note: text("note").notNull().default(""),
   checkedOn: date("checked_on").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Two small copies of each photo live in PHOTO_DATA_DIR, named by its id. The original is never kept.
+// A row goes in only once both files are there, so every row is a finished photo.
+export const photos = pgTable("photos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tripId: uuid("trip_id")
+    .notNull()
+    .references(() => trips.id, { onDelete: "cascade" }),
+  // Null means "Between stops".
+  stopId: uuid("stop_id").references(() => tripStops.id, { onDelete: "set null" }),
+  originalFilename: text("original_filename").notNull(),
+  sha256: text("sha256").notNull().unique(),
+  mime: text("mime").notNull(),
+  originalBytes: integer("original_bytes").notNull(),
+  storedBytes: integer("stored_bytes").notNull(),
+  // Of the display copy, already turned upright.
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("photos_trip_id_idx").on(t.tripId), index("photos_stop_id_idx").on(t.stopId)]);
+
+// What the camera wrote. Never changed after the upload. No GPS and no raw EXIF, on purpose (owner, 2026-12-24).
+export const photoCameraMeta = pgTable("photo_camera_meta", {
+  photoId: uuid("photo_id")
+    .primaryKey()
+    .references(() => photos.id, { onDelete: "cascade" }),
+  // The camera's own clock, with no time zone, because cameras rarely say which one it was.
+  capturedAt: timestamp("captured_at", { mode: "string" }),
+  make: text("make"),
+  model: text("model"),
+});
+
+// The owner's fixes, kept apart so the camera's facts stay as they were.
+export const photoCorrections = pgTable("photo_corrections", {
+  photoId: uuid("photo_id")
+    .primaryKey()
+    .references(() => photos.id, { onDelete: "cascade" }),
+  timeOffsetMinutes: integer("time_offset_minutes").notNull().default(0),
+  note: text("note").notNull().default(""),
 });
 
 // App-wide switches, one row each. A missing row means the safe default (AI off).
