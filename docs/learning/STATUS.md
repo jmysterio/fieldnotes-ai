@@ -1,6 +1,6 @@
 # STATUS
 
-**Current milestone:** the April core. C1, C3 and C6 are done. Next up: C4 (Tailscale), C5 (laptop stays awake), and the owner's route test (C2).
+**Now (2026-12-24):** all seven phases of the master plan are built and tested on the laptop, and wait on `release/2026-12-23b` for the owner's iPhone check. `BUILD_STATE.md` has the details and wins over the older list below. C7 to C10 are built but stay unticked until the owner has used them.
 **Last verified commit:** release/2026-12-12b `cbfba60` (backup, route link, phone-check docs). *Evidence: CI green on PRs 11, 12 and 13; owner checked the production build on the iPhone on 2026-12-12.*
 **App code:** login and sessions, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export, the Valley Park Brochure look, export specs at `/specs`
 

@@ -2,18 +2,18 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** every phase is built. The owner merges PR 34 to 39 and the map in order, checks the iPhone, then the release goes to `main` and `/deploy`.
+**Next step:** the owner checks the release on the iPhone and merges `release/2026-12-23b` into `main`, then `/deploy`.
 
 | Phase | State |
 |---|---|
 | 0. Foundation, privacy, trip fields | Done. Merged into `main` ([PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32), [PR 33](https://github.com/jmysterio/fieldnotes-ai/pull/33)), not deployed |
-| 1. Photos | Built and tested on dev. [PR 34](https://github.com/jmysterio/fieldnotes-ai/pull/34) into `release/2026-12-23b`, waiting for the owner |
-| 2. Timeline | Built and tested on dev. [PR 35](https://github.com/jmysterio/fieldnotes-ai/pull/35), after PR 34 |
-| 3. Board | Built and tested on dev. [PR 36](https://github.com/jmysterio/fieldnotes-ai/pull/36), after PR 35 |
-| 4. AI drafts | Built and tested on dev. [PR 37](https://github.com/jmysterio/fieldnotes-ai/pull/37), after PR 36 |
-| 5. Exports | Built and tested on dev. [PR 38](https://github.com/jmysterio/fieldnotes-ai/pull/38), after PR 37 |
-| 6. Backups | Built and tested on dev. [PR 39](https://github.com/jmysterio/fieldnotes-ai/pull/39), after PR 38 |
-| 7. Route map | Built and tested on dev with a pretend Google. Its pull request goes after PR 39. The real map needs the owner's key |
+| 1. Photos | Merged into `release/2026-12-23b` ([PR 34](https://github.com/jmysterio/fieldnotes-ai/pull/34)), not in `main` or live yet. |
+| 2. Timeline | Merged into `release/2026-12-23b` ([PR 35](https://github.com/jmysterio/fieldnotes-ai/pull/35)), not in `main` or live yet. |
+| 3. Board | Merged into `release/2026-12-23b` ([PR 36](https://github.com/jmysterio/fieldnotes-ai/pull/36)), not in `main` or live yet. |
+| 4. AI drafts | Merged into `release/2026-12-23b` ([PR 37](https://github.com/jmysterio/fieldnotes-ai/pull/37)), not in `main` or live yet. |
+| 5. Exports | Merged into `release/2026-12-23b` ([PR 38](https://github.com/jmysterio/fieldnotes-ai/pull/38)), not in `main` or live yet. |
+| 6. Backups | Merged into `release/2026-12-23b` ([PR 39](https://github.com/jmysterio/fieldnotes-ai/pull/39)), not in `main` or live yet. |
+| 7. Route map | Merged into `release/2026-12-23b` ([PR 40](https://github.com/jmysterio/fieldnotes-ai/pull/40)), not in `main` or live yet. Tested with a pretend Google; the real map needs the owner's key |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
