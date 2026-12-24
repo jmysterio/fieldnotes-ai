@@ -49,7 +49,7 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 900 }], ["pho
     if (name === "phone") {
       await expect(select).toBeHidden();
     } else {
-      await page.getByRole("listitem").filter({ hasText: title }).dragTo(column("Posted"));
+      await page.getByRole("listitem").filter({ hasText: title }).dragTo(column("Posted"), { targetPosition: { x: 40, y: 20 } }); // its middle can be off the screen when earlier runs left trips behind
       await expect(column("Posted").getByRole("listitem").filter({ hasText: title })).toContainText("The checklist says Ready to post, with 7 left to do.");
       await select.selectOption("Automatic");
       await expect(column("Ready to post").getByRole("link", { name: title })).toBeVisible();

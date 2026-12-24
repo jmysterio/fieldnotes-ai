@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import postgres from "postgres";
-import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { backupName, finishedBackups } from "../../scripts/backup-files.mts";
 import { backupNote } from "@/lib/backups";
 
@@ -28,6 +28,8 @@ async function using<T>(work: (sql: postgres.Sql) => Promise<T>): Promise<T> {
 }
 const titles = () => using(async (sql) => (await sql`select title from trips order by title`).map((r) => r.title));
 const backups = () => finishedBackups(readdirSync(dir));
+
+vi.setConfig({ testTimeout: 30_000 }); // each test runs the real Postgres programs several times
 
 beforeAll(() => {
   if (!name.includes("test")) throw new Error("this test replaces a whole database, so it only runs on the test one");

@@ -21,11 +21,12 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 900 }], ["pho
 
     await page.getByRole("link", { name: "Write posts" }).click();
     await page.getByRole("link", { name: "TikTok video" }).click();
+    await expect(page).toHaveURL(/tiktok-video/); // the page before it says "AI is off" too
     await expect(page.getByText("AI is off")).toBeVisible();
     await page.getByRole("button", { name: "Copy prompt" }).click();
     await expect(page.getByText("Copied")).toBeVisible();
     await page.getByText("See everything the AI gets").click();
-    const shown = await page.locator("pre").textContent();
+    const shown = (await page.locator("pre").textContent())!.replace(/\r/g, ""); // Windows checks the style guide out with \r\n
     expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, "")).toBe(shown);
     await page.getByText("See everything the AI gets").click();
 
