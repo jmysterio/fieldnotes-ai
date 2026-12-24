@@ -6,8 +6,8 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 | Phase | State |
 |---|---|
-| 0. Foundation, privacy, trip fields | Done. Merged into `release/2026-12-23` ([PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32)); [PR 33](https://github.com/jmysterio/fieldnotes-ai/pull/33) takes it to `main` |
-| 1. Photos | Built and tested on dev. Pull request into `release/2026-12-23` |
+| 0. Foundation, privacy, trip fields | Done. Merged into `main` ([PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32), [PR 33](https://github.com/jmysterio/fieldnotes-ai/pull/33)), not deployed |
+| 1. Photos | Built and tested on dev. Pull request into `release/2026-12-23b` |
 | 2. Timeline (next) · 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
