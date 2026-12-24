@@ -73,6 +73,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           <div className="flex flex-wrap gap-2">
             <Link href={`/trips/${trip.id}/timeline`} className={button}>View timeline</Link>
             {trip.status === "completed" && <Link href={`/trips/${trip.id}/checklist`} className={button}>Open checklist</Link>}
+            <Link href={`/trips/${trip.id}/drafts/youtube-video`} className={button}>Write posts</Link>
           </div>
           <form action={setTripCompleted}>
             <input type="hidden" name="tripId" value={trip.id} />

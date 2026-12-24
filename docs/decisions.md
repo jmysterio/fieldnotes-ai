@@ -2,6 +2,21 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: AI drafts (master plan Phase 4)
+
+**New packages:** `zod` 4.6.7 (checks the shape of an AI's answer) and `@anthropic-ai/sdk` 1.25.0 (the paid API, off). Both were approved in the plan. No known vulnerabilities.
+
+**Assumed (change if wrong):**
+- The AI gets the ride report, and the names, research and source notes of public places on the trip. Not the title, date, trip notes, towns, links, coordinates or photos.
+- Pasting is the "manual provider". It has no code that calls anything, so there's no class for it.
+- "AI is off" stops the app from sending. Copy and paste, and editing drafts, always work.
+- If the trip changed after the prompt was copied, the answer isn't saved the first time, because it would be checked against different notes.
+- An answer or edit that names a private place or home isn't saved, because drafts are meant for posting.
+
+**Spending:** the highest possible price is written to `ai_usage` before the call, then corrected. A call that dies halfway keeps that price. No retries and no fallback model, because the cap wouldn't know their price.
+
+**Checks on the prompt:** ten made-up trips, one with a hidden instruction and one that tries to break out of its block. They prove what goes in, not how well a real AI behaves.
+
 ## 2026-12-23: Content board (master plan Phase 3)
 
 **Assumed (change if wrong):**

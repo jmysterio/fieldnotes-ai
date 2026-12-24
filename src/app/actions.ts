@@ -7,7 +7,10 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DEFAULT_ITEMS } from "@/lib/board";
-import { boardStage, checklistItems, destinations, itemKind, itemState, photoCorrections, photos, shots, sourceReferences, trips, tripStops, tripWorkflow } from "@/lib/db/schema";
+import { draftFromApi, draftFromPaste } from "@/lib/drafts";
+import { anthropicProvider, apiConfig } from "@/lib/drafts/anthropic";
+import { pieceOf, type Piece } from "@/lib/drafts/pieces";
+import { aiDraftEdits, aiDrafts, boardStage, checklistItems, destinations, itemKind, itemState, photoCorrections, photos, settings, shots, sourceReferences, trips, tripStops, tripWorkflow } from "@/lib/db/schema";
 import { checked, day, httpsUrl, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
 import { assertNoHomeData, assertNoHomeTerms, HomeDataError } from "@/lib/home-guard";
 import { deleteCopies, photoDir, StorageUnavailable } from "@/lib/photos/files";
@@ -373,5 +376,53 @@ export async function addSource(form: FormData) {
 export async function deleteSource(form: FormData) {
   await act(pageOf("destinations", form, "destinationId"), "sourceRemoved", async () => {
     await db.delete(sourceReferences).where(eq(sourceReferences.id, id(form, "sourceId")));
+  });
+}
+
+// ---- Drafts ----
+
+const draftsOf = (form: FormData) => {
+  const piece = pieceOf(form.get("piece"));
+  return isId(form.get("tripId")) && piece ? `${pageOf("trips", form, "tripId")}/drafts/${piece.code}` : "/board";
+};
+const pieceIn = (form: FormData): Piece => {
+  const piece = pieceOf(form.get("piece"));
+  if (!piece) throw new InvalidInput("tripId");
+  return piece;
+};
+
+export async function pasteDrafts(form: FormData) {
+  await act(draftsOf(form), "draftsAdded", async () => {
+    await draftFromPaste(id(form, "tripId"), pieceIn(form), text(form, "hash"), text(form, "answer", { required: true, max: 100_000 }));
+  });
+}
+
+/** Costs money. Does nothing unless the owner set all the AI values and turned AI on. */
+export async function draftWithApi(form: FormData) {
+  await act(draftsOf(form), "draftsAdded", async () => {
+    const config = apiConfig();
+    if (!config) throw new InvalidInput("aiOff");
+    await draftFromApi(id(form, "tripId"), pieceIn(form), text(form, "hash"), id(form, "key"), config, anthropicProvider(config));
+  });
+}
+
+/** Saves the owner's version beside the AI's, which never changes. */
+export async function saveDraftEdit(form: FormData) {
+  await act(draftsOf(form), "draftSaved", async () => {
+    const [draftId, tripId] = [id(form, "draftId"), id(form, "tripId")];
+    const mine = text(form, "text", { required: true, max: 11_000 });
+    await assertNoHomeData(mine, "draftText");
+    if ((await db.$count(aiDrafts, and(eq(aiDrafts.id, draftId), eq(aiDrafts.tripId, tripId)))) === 0) throw new InvalidInput("draftId");
+    await db.insert(aiDraftEdits).values({ draftId, text: mine }).onConflictDoUpdate({ target: aiDraftEdits.draftId, set: { text: mine, updatedAt: new Date() } });
+    return `${draftsOf(form)}#draft-${draftId}`;
+  });
+}
+
+export async function setAiEnabled(form: FormData) {
+  const on = checked(form, "enabled");
+  await act(draftsOf(form), on ? "aiOn" : "aiOff", async () => {
+    if (on && !apiConfig()) throw new InvalidInput("aiOff");
+    const value = String(on);
+    await db.insert(settings).values({ key: "ai_enabled", value }).onConflictDoUpdate({ target: settings.key, set: { value } });
   });
 }
