@@ -2,7 +2,7 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** Phase 7 (route map), on `feature/phase-7-route-map`. The fallback list needs nothing. The live map needs the owner's Google Maps key.
+**Next step:** every phase is built. The owner merges PR 34 to 39 and the map in order, checks the iPhone, then the release goes to `main` and `/deploy`.
 
 | Phase | State |
 |---|---|
@@ -12,8 +12,8 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 | 3. Board | Built and tested on dev. [PR 36](https://github.com/jmysterio/fieldnotes-ai/pull/36), after PR 35 |
 | 4. AI drafts | Built and tested on dev. [PR 37](https://github.com/jmysterio/fieldnotes-ai/pull/37), after PR 36 |
 | 5. Exports | Built and tested on dev. [PR 38](https://github.com/jmysterio/fieldnotes-ai/pull/38), after PR 37 |
-| 6. Backups | Built and tested on dev, on top of Phase 5. Its pull request goes after PR 38 |
-| 7. Route map | Not started |
+| 6. Backups | Built and tested on dev. [PR 39](https://github.com/jmysterio/fieldnotes-ai/pull/39), after PR 38 |
+| 7. Route map | Built and tested on dev with a pretend Google. Its pull request goes after PR 39. The real map needs the owner's key |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
@@ -74,7 +74,15 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 **Migration:** none.
 
+## Phase 7
+**Done:** a Map panel on the trip page. It lists the public stops, and shows Google's map only when asked. It starts from `MAP_PROXY_START`, leaves private stops out at the database, and checks the finished address for home and private names.
+
+**Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, and browser tests at desktop and 393 px, on Windows, with a pretend Google. Not checked: a real Google map (no key yet), a real iPhone.
+
+**Migration:** none.
+
 ## Known issues and risks
+- The map sends a stop's coordinates when it has them. Google's page lists names, addresses and place IDs for stops in the middle, but doesn't mention coordinates, so check that first with a real key.
 - `docs/style-guide.md` is Claude's starter, not the owner's voice yet.
 - The hashtag and caption limits in `src/lib/drafts/pieces.ts` aren't all from official pages. They only cause warnings.
 - Text typed in Trip details is lost if another button on the trip page is pressed before "Save trip". It was like this before the master plan. Not fixed.
@@ -83,7 +91,7 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 - With no `HOME_REDACTION_TERMS` set, the guard still checks private place names but knows no home words. The owner sets it, words separated by semicolons, in the live folder too.
 - The guard matches whole words. A private place with an everyday name ("Home", "Falls") stops every route link and download that uses the word. Give it a more specific name.
 - It can't see inside a shortened map link, or spot coordinates.
-- `.env.example` still needs `HOME_REDACTION_TERMS=` and `PHOTO_DATA_DIR=` lines. Claude's file rules block `.env.*`, so the owner adds them. Real values go in `.env`, in the dev folder and later the live folder.
+- `.env.example` still needs the names in section 11 of the plan, plus `BACKUP_DIR=` and `BACKUP_KEEP=`. Claude's file rules block `.env.*`, so the owner adds them. Real values go in `.env`, in the dev folder and later the live folder.
 
 ## Where the plan and the repo differ
 - "Validate ownership on every record": there is one owner and no owner column (ADR-0003). It means signed in, plus the child belongs to the parent named in the request.

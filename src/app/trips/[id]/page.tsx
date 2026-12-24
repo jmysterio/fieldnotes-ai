@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addShot, addStop, deleteTrip, moveStop, removeShot, removeStop, setShotDone, setTripCompleted, updateTrip } from "@/app/actions";
 import { KeepForm } from "@/app/keep-form";
+import { ShowMap } from "./map";
 import { TripPhotos } from "./photos";
 import { Band, button, DeleteForm, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { isId } from "@/lib/form";
+import { routeMap } from "@/lib/route-map";
 
 export default async function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
   await requireOwner();
@@ -46,6 +48,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
   const stopShots = stops.length
     ? await db.select().from(shots).where(inArray(shots.stopId, stops.map((s) => s.id))).orderBy(asc(shots.createdAt))
     : [];
+  const map = await routeMap(id);
   const sourceCount = (destinationId: string) => sources.filter((src) => src.destinationId === destinationId).length;
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -156,6 +159,26 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
                 Not in the list? <Link href="/destinations" className={link}>Save a new destination</Link>, then add it here.
               </p>
             </div>
+          )}
+
+          {map.stops.length > 0 && (
+            <section aria-labelledby="map" className={`${panel} flex flex-col gap-3`}>
+              <h2 id="map" className={h2}>Map</h2>
+              {map.why && <p>{map.why}</p>}
+              {map.url && (
+                <>
+                  <ShowMap key={map.url} url={map.url} />
+                  <p className="text-sm text-muted">
+                    Showing the map sends these stops to Google. The route begins at the public starting point you set up, and may differ from your saved route link.
+                  </p>
+                  {map.notes.map((n) => <p key={n} className="text-sm font-semibold">{n}</p>)}
+                </>
+              )}
+              <ol className="list-decimal pl-5">
+                {map.stops.map((name, i) => <li key={i} className="break-words">{name}</li>)}
+              </ol>
+              {stops.length > map.stops.length && <p className="text-sm text-muted">Private stops are never on the map or in this list.</p>}
+            </section>
           )}
 
           <TripPhotos tripId={trip.id} stops={stops.map((s, i) => ({ id: s.id, label: `Stop ${i + 1}: ${s.name}` }))} />
