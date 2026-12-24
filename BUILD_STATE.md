@@ -2,7 +2,7 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** Phase 6 (backups), on `feature/phase-6-backups`.
+**Next step:** Phase 7 (route map), on `feature/phase-7-route-map`. The fallback list needs nothing. The live map needs the owner's Google Maps key.
 
 | Phase | State |
 |---|---|
@@ -11,8 +11,9 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 | 2. Timeline | Built and tested on dev. [PR 35](https://github.com/jmysterio/fieldnotes-ai/pull/35), after PR 34 |
 | 3. Board | Built and tested on dev. [PR 36](https://github.com/jmysterio/fieldnotes-ai/pull/36), after PR 35 |
 | 4. AI drafts | Built and tested on dev. [PR 37](https://github.com/jmysterio/fieldnotes-ai/pull/37), after PR 36 |
-| 5. Exports | Built and tested on dev, on top of Phase 4. Its pull request goes after PR 37 |
-| 6. Backups · 7. Route map | Not started |
+| 5. Exports | Built and tested on dev. [PR 38](https://github.com/jmysterio/fieldnotes-ai/pull/38), after PR 37 |
+| 6. Backups | Built and tested on dev, on top of Phase 5. Its pull request goes after PR 38 |
+| 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
@@ -66,6 +67,13 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 **Migration:** none.
 
+## Phase 6
+**Done:** `npm run db:restore` (backs up first, asks for the database's name, all or nothing, refuses while the app runs), `BACKUP_KEEP`, `BACKUP_DIR` refused inside the app, and the last backup's time on the Trips page. Nightly backups and the restore drill existed already; the drill now uses the same restore code.
+
+**Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, browser tests, and the restore drill, on Windows. Restores ran against the test database only. GitHub skips the restore tests, because it has no matching Postgres programs. Not checked: restoring the live database, a network or external drive.
+
+**Migration:** none.
+
 ## Known issues and risks
 - `docs/style-guide.md` is Claude's starter, not the owner's voice yet.
 - The hashtag and caption limits in `src/lib/drafts/pieces.ts` aren't all from official pages. They only cause warnings.
@@ -81,6 +89,5 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 - "Validate ownership on every record": there is one owner and no owner column (ADR-0003). It means signed in, plus the child belongs to the parent named in the request.
 - Ignoring `*.png` would hide the saved screenshot-test pictures, so `.gitignore` makes an exception for them.
 - The plan's `processing_status` and path columns were left out: `docs/decisions.md` says why.
-- Phase 6 is partly built: nightly backups and a restore drill exist.
 - Phase 3 needs the calculated stage and the hand-picked one stored apart. `board_stage` is only the starting value.
 - Agent Hub wants a story merged to `main` before it's built. The owner's plan and answers above are the go-ahead for these phases, so each phase's stories travel in its own pull request.

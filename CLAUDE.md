@@ -21,6 +21,7 @@ This repo's own rules, on top of Agent Hub's: the **What's different here** sect
 - `npm run lint`, `npm run typecheck`
 - `npm run db:generate` after changing `src/lib/db/schema.ts`, then `npm run db:migrate` and `npm run db:migrate:test`
 - `npm run db:backup`: one database backup. `npm run db:restore-drill`: a backup, then a restore into the test database with row counts compared, then the test tables are emptied.
+- `npm run db:restore -- <file>`: replaces a database with a backup. The owner runs it on live, never Claude.
 - `npm run photos:check`: compares the photo folder with the database after a crash or a restore. It only reports; `-- --fix` deletes the app's own old leftovers.
 - `npm run owner:password`: the owner sets the login password. Claude never sets or reads it.
 - Next.js 16 differs from older versions. Check `node_modules/next/dist/docs/` before using an API (see AGENTS.md).

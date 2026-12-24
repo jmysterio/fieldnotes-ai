@@ -1,11 +1,33 @@
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { backupDir, backupName, backupsToPrune } from "../../scripts/backup-files.mts";
+import { backupDir, backupFolder, backupName, backupsToKeep, backupsToPrune, lastBackup } from "../../scripts/backup-files.mts";
 
 describe("backupDir", () => {
   it("keeps live backups in backups/ and gives any other database its own folder", () => {
     expect(backupDir("base", "fieldbook")).toBe(join("base", "backups"));
     expect(backupDir("base", "fieldbook_dev")).toBe(join("base", "backups-fieldbook_dev"));
+  });
+});
+
+describe("settings", () => {
+  const DATABASE_URL = "postgres://u:p@localhost/fieldbook_dev";
+  it("uses BACKUP_DIR, but never a folder inside the app", () => {
+    expect(backupFolder({ DATABASE_URL })).toContain("backups-fieldbook_dev");
+    expect(backupFolder({ DATABASE_URL, BACKUP_DIR: tmpdir() })).toBe(tmpdir());
+    for (const bad of [process.cwd(), join(process.cwd(), "public", "b"), "backups"]) expect(() => backupFolder({ DATABASE_URL, BACKUP_DIR: bad })).toThrow("outside the app");
+  });
+  it("keeps 14 unless told otherwise, and stops at a typo", () => {
+    expect(backupsToKeep({})).toBe(14);
+    expect(backupsToKeep({ BACKUP_KEEP: "30" })).toBe(30);
+    for (const bad of ["0", "-1", "1.5", "lots"]) expect(() => backupsToKeep({ BACKUP_KEEP: bad })).toThrow("whole number");
+  });
+});
+
+describe("lastBackup", () => {
+  it("finds the newest finished backup", () => {
+    expect(lastBackup(["fieldbook-2026-12-03_040506.dump", "fieldbook-2026-12-02_040506.dump", "fieldbook-2026-12-09_040506.dump.tmp", "notes.txt"])).toEqual(new Date(2026, 11, 3, 4, 5, 6));
+    expect(lastBackup(["notes.txt"])).toBeNull();
   });
 });
 

@@ -2,6 +2,15 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Backups and restore (master plan Phase 6)
+
+**Assumed (change if wrong):**
+- A restore empties the database first, inside one transaction. `pg_restore --clean` alone leaves tables that are newer than the backup, and the next migration then fails on them.
+- It refuses while anything else is connected, so the app can't write halfway through.
+- The backup it makes first never deletes older ones, because the one being restored could be the oldest.
+- The Trips page warns after two days, not one. A laptop that was off for a night isn't a fault.
+- `BACKUP_KEEP` with a typo stops the backup. Guessing could delete backups.
+
 ## 2026-12-23: Exports (master plan Phase 5)
 
 **New package:** `fflate` 0.8.4 for ZIP files, one of the two the plan allowed. No dependencies of its own, no known vulnerabilities. It can't write a ZIP over 4 GB, so bigger ones are refused with a message.
