@@ -163,7 +163,9 @@ describe("copy and paste", () => {
     const { drafts } = (await (await download()).json()).trips[0];
     expect(drafts).toHaveLength(2);
     expect(drafts[0]).toMatchObject({ post: "tiktok-video", option: 1, source: "manual_paste", edited: null });
+    expect(await page(id)).toContain("Copy saved text");
     await db.insert(destinations).values({ name: "the long way", isPrivate: true });
+    expect(await page(id)).not.toContain("Copy saved text");
     expect((await download()).headers.get("location")).toContain(`/trips/${id}/drafts/tiktok-video?error=exportBlocked`);
   });
 });

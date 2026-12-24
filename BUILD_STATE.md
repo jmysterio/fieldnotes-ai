@@ -2,7 +2,7 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** Phase 5 (exports), on `feature/phase-5-exports`.
+**Next step:** Phase 6 (backups), on `feature/phase-6-backups`.
 
 | Phase | State |
 |---|---|
@@ -10,8 +10,9 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 | 1. Photos | Built and tested on dev. [PR 34](https://github.com/jmysterio/fieldnotes-ai/pull/34) into `release/2026-12-23b`, waiting for the owner |
 | 2. Timeline | Built and tested on dev. [PR 35](https://github.com/jmysterio/fieldnotes-ai/pull/35), after PR 34 |
 | 3. Board | Built and tested on dev. [PR 36](https://github.com/jmysterio/fieldnotes-ai/pull/36), after PR 35 |
-| 4. AI drafts | Built and tested on dev, on top of Phase 3. Its pull request goes after PR 36 |
-| 5. Exports · 6. Backups · 7. Route map | Not started |
+| 4. AI drafts | Built and tested on dev. [PR 37](https://github.com/jmysterio/fieldnotes-ai/pull/37), after PR 36 |
+| 5. Exports | Built and tested on dev, on top of Phase 4. Its pull request goes after PR 37 |
+| 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
@@ -58,11 +59,18 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 **Migration:** `0008_ai_drafts.sql` adds `ai_drafts`, `ai_draft_edits` and `ai_usage`. Dev and test databases only.
 
+## Phase 5
+**Done:** "Copy saved text" on each draft, a page to pick a trip's photos and download them as a ZIP named by stop, photo details and a version number in "Download my data", "Data and photos" as a ZIP, and the layout written down in `docs/export-format.md`. A private stop with photos can't be removed until they're deleted or relabelled, because they'd stop being private.
+
+**Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, and browser tests at desktop and 393 px, on Windows with made-up photos. The ZIPs were opened and their pictures checked for camera data. Not checked: a real iPhone opening a ZIP.
+
+**Migration:** none.
+
 ## Known issues and risks
 - `docs/style-guide.md` is Claude's starter, not the owner's voice yet.
 - The hashtag and caption limits in `src/lib/drafts/pieces.ts` aren't all from official pages. They only cause warnings.
 - Text typed in Trip details is lost if another button on the trip page is pressed before "Save trip". It was like this before the master plan. Not fixed.
-- Photos aren't in "Download my data" yet. That's Phase 5.
+- A photo labelled "Between stops" goes into downloads, wherever it was taken. The app can't see what's in a picture.
 - The nightly backup covers the photo records, not the picture files. The owner's originals are the backup.
 - With no `HOME_REDACTION_TERMS` set, the guard still checks private place names but knows no home words. The owner sets it, words separated by semicolons, in the live folder too.
 - The guard matches whole words. A private place with an everyday name ("Home", "Falls") stops every route link and download that uses the word. Give it a more specific name.

@@ -10,7 +10,7 @@ export function Copy({ text, children, className }: { text: string; children: st
       await navigator.clipboard.writeText(text);
       setNote("Copied");
     } catch {
-      setNote("Couldn't copy. Open the prompt and select the text instead");
+      setNote("Couldn't copy. Select the text and copy it yourself");
     }
   }
   return (
