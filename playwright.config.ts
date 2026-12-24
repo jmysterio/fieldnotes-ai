@@ -15,6 +15,7 @@ mkdirSync(PHOTOS, { recursive: true });
 
 export default defineConfig({
   testDir: "tests/e2e",
+  workers: 1, // the tests share one database, and some look at which trip is newest
   use: { baseURL: `http://localhost:${PORT}`, ...devices["iPhone 15"], browserName: "chromium" },
   // Screenshot checks compare pages to saved pictures. They run in CI's "Screenshots" job, inside the
   // pinned Playwright image (same browser and fonts every run) on a fresh database, so empty pages stay empty.
