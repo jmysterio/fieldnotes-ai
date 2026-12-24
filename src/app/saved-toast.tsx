@@ -7,6 +7,7 @@ export function SavedToast({ message, icon }: { message: string; icon: ReactNode
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.delete("saved");
+    url.hash = ""; // the page has already scrolled; left in, Next glues the next link's #stop onto it
     window.history.replaceState(window.history.state, "", url); // a refresh won't show it again
     const timer = setTimeout(() => setShown(false), 2500);
     return () => clearTimeout(timer);

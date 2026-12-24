@@ -19,7 +19,7 @@ export const h2 = "text-lg font-extrabold";
 export const link = "font-semibold text-water underline";
 
 /** The brochure's black title band, with the page title and the app menu. */
-export function Band({ title, current, children }: { title: ReactNode; current?: "trips" | "destinations"; children?: ReactNode }) {
+export function Band({ title, current, children }: { title: ReactNode; current?: "trips" | "destinations" | "board"; children?: ReactNode }) {
   const navLink = (href: string, name: string, here: boolean) => (
     <Link
       href={href}
@@ -38,6 +38,7 @@ export function Band({ title, current, children }: { title: ReactNode; current?:
             <span className="mr-auto hidden text-sm font-bold tracking-wide text-white/75 sm:inline lg:hidden">XR Fieldbook</span>
             {navLink("/", "Trips", current === "trips")}
             {navLink("/destinations", "Destinations", current === "destinations")}
+            {navLink("/board", "Board", current === "board")}
           </nav>
         </div>
       </header>
@@ -60,6 +61,7 @@ const PATHS = {
   alert: "M12 4l9 16H3L12 4zM12 10v4M12 17v.5",
   chevron: "M9 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
+  star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9L12 3.5z",
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
 } as const;
 export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
@@ -84,6 +86,27 @@ const MESSAGES: Record<string, string> = {
   homeRoute: "That route link names a private place or something on your home list, so nothing was saved. Start the route somewhere public, then share it again.",
   homeText: "Something in that form is on your home list, so nothing was saved. Take it out and save again.",
   exportBlocked: "The download stopped here. Something on this page names a private place or is on your home list. Take it out, then download again.",
+  photo: "Tick at least one photo first.",
+  nothingToWrite: "There's nothing to write from yet. Add a ride report or research first.",
+  promptChanged: "The trip changed after you opened this page, so nothing was saved or sent. Copy the new prompt, or press the button again if the answer still fits.",
+  answer: "That answer can't be read, so no drafts were saved. It should start with { and end with }. Ask the AI for only the JSON.",
+  draftText: "That text names a private place or something on your home list, so nothing was saved. Take it out and try again.",
+  draftId: "That draft wasn't found. Refresh and try again.",
+  text: "A draft needs some text, up to 11,000 characters.",
+  aiOff: "AI is off, so nothing was sent.",
+  aiCap: "That could go over your monthly AI cap, so nothing was sent.",
+  aiRepeat: "That request was already sent once, so it wasn't sent again.",
+  aiFailed: "The AI service didn't answer, so there are no new drafts. Copy and paste still works.",
+  itemId: "That item wasn't found. Refresh and try again.",
+  label: "Give the item a name, up to 200 characters.",
+  postUrl: "That link wasn't saved. It has to start with https://.",
+  fileLocation: "That file location is too long. Keep it under 500 characters.",
+  minutes: "Enter whole minutes, like 60 or -60.",
+  photoFiles: "Some photo files can't be read, so nothing was downloaded. Check that the drive is plugged in, then try again.",
+  privatePhotos: "That private stop still has photos. Without the stop, they'd be included in downloads. Delete them or give them another label first.",
+  noPhotos: "Tick at least one photo first.",
+  zipTooBig: "Those photos are over 4 GB together, which is too much for one ZIP. Pick fewer.",
+  storage: "The photo folder can't be reached, so nothing was deleted. Check that the drive is plugged in, then try again.",
   confirm: "Tick the box to confirm the delete.",
   destinationId: "Pick a destination from the list.",
   tripId: "That trip wasn't found. Go back and try again.",
@@ -114,6 +137,19 @@ const SAVED: Record<string, string> = {
   shotDone: "Shot ticked off",
   shotUndone: "Shot back on the list",
   shotRemoved: "Shot removed",
+  photosLabeled: "Photos labeled",
+  photosClock: "Photo times fixed",
+  photosDeleted: "Photos deleted",
+  cardMoved: "Card moved",
+  itemSaved: "Checklist saved",
+  itemAdded: "Item added",
+  itemRemoved: "Item removed",
+  draftsAdded: "Two drafts added",
+  draftSaved: "Your version is saved",
+  aiOn: "AI is on",
+  aiOff: "AI is off",
+  photoFavorite: "Added to favorites",
+  photoUnfavorite: "Removed from favorites",
   destinationCreated: "Destination saved",
   destinationSaved: "Destination saved",
   destinationDeleted: "Destination deleted",
@@ -188,7 +224,7 @@ export function SourceLink({ url }: { url: string }) {
 /** What to export for each platform, so editing on the laptop targets the right size from the start. */
 export function ExportSpecs() {
   return (
-    <section aria-labelledby="export-specs" className={panel}>
+    <section aria-labelledby="export-specs" className={`${panel} scroll-mt-4`}>
       <h2 id="export-specs" className={h2}>Export specs</h2>
       <p className="mt-1 text-sm text-muted">From each platform&apos;s help pages, checked {formatDay(CHECKED_ON)}.</p>
       {EXPORT_SPECS.map((p) => (

@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addShot, addStop, deleteTrip, moveStop, removeShot, removeStop, setShotDone, setTripCompleted, updateTrip } from "@/app/actions";
 import { KeepForm } from "@/app/keep-form";
+import { ShowMap } from "./map";
+import { TripPhotos } from "./photos";
 import { Band, button, DeleteForm, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { isId } from "@/lib/form";
+import { routeMap } from "@/lib/route-map";
 
 export default async function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
   await requireOwner();
@@ -45,6 +48,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
   const stopShots = stops.length
     ? await db.select().from(shots).where(inArray(shots.stopId, stops.map((s) => s.id))).orderBy(asc(shots.createdAt))
     : [];
+  const map = await routeMap(id);
   const sourceCount = (destinationId: string) => sources.filter((src) => src.destinationId === destinationId).length;
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -69,6 +73,11 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           ) : (
             <p className="text-sm text-muted">No route link yet. Add one in Trip details.</p>
           )}
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/trips/${trip.id}/timeline`} className={button}>View timeline</Link>
+            {trip.status === "completed" && <Link href={`/trips/${trip.id}/checklist`} className={button}>Open checklist</Link>}
+            <Link href={`/trips/${trip.id}/drafts/youtube-video`} className={button}>Write posts</Link>
+          </div>
           <form action={setTripCompleted}>
             <input type="hidden" name="tripId" value={trip.id} />
             {trip.status === "planned" && <input type="hidden" name="completed" value="on" />}
@@ -152,7 +161,27 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
             </div>
           )}
 
+          {map.stops.length > 0 && (
+            <section aria-labelledby="map" className={`${panel} flex flex-col gap-3`}>
+              <h2 id="map" className={h2}>Map</h2>
+              {map.why && <p>{map.why}</p>}
+              {map.url && (
+                <>
+                  <ShowMap key={map.url} url={map.url} />
+                  <p className="text-sm text-muted">
+                    Showing the map sends these stops to Google. The route begins at the public starting point you set up, and may differ from your saved route link.
+                  </p>
+                  {map.notes.map((n) => <p key={n} className="text-sm font-semibold">{n}</p>)}
+                </>
+              )}
+              <ol className="list-decimal pl-5">
+                {map.stops.map((name, i) => <li key={i} className="break-words">{name}</li>)}
+              </ol>
+              {stops.length > map.stops.length && <p className="text-sm text-muted">Private stops are never on the map or in this list.</p>}
+            </section>
+          )}
 
+          <TripPhotos tripId={trip.id} stops={stops.map((s, i) => ({ id: s.id, label: `Stop ${i + 1}: ${s.name}` }))} />
         </section>
 
         <aside aria-labelledby="sources" className="flex flex-col gap-4 lg:col-start-3 lg:row-span-2 lg:row-start-1">
@@ -197,8 +226,9 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           </KeepForm>
         </aside>
 
-        <div className="lg:col-start-2 lg:row-start-2">
+        <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-2">
           <DeleteForm action={deleteTrip} hidden={{ tripId: trip.id }} what="trip" />
+          <p className="text-sm text-muted">Its stops, shot lists and photo copies go with it.</p>
         </div>
 
         <nav aria-labelledby="all-trips" className="lg:col-start-1 lg:row-span-2 lg:row-start-1">

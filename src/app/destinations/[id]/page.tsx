@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addSource, deleteDestination, deleteSource, updateDestination } from "@/app/actions";
 import { KeepForm } from "@/app/keep-form";
-import { Band, button, DeleteForm, DestinationFields, h2, Icon, input, label, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
+import { PhotoLink } from "@/app/photo";
+import { Band, button, DeleteForm, DestinationFields, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { destinations, sourceReferences, trips } from "@/lib/db/schema";
 import { isId } from "@/lib/form";
+import { stopPhotos, storageReady } from "@/lib/photos";
 
 export default async function DestinationPage({ params, searchParams }: PageProps<"/destinations/[id]">) {
   await requireOwner();
@@ -23,13 +25,14 @@ export default async function DestinationPage({ params, searchParams }: PageProp
     .where(eq(sourceReferences.destinationId, id))
     .orderBy(desc(sourceReferences.checkedOn));
   // Which trips use this place, and which stop number it is on each (stops are numbered by position).
-  const onTrips = await db.execute<{ id: string; title: string; trip_date: string | null; stop: number }>(sql`
-    select t.id, t.title, t.trip_date::text as trip_date, s.stop::int as stop
-    from (select trip_id, destination_id, row_number() over (partition by trip_id order by position) as stop
+  const onTrips = await db.execute<{ id: string; title: string; trip_date: string | null; stop_id: string; stop: number }>(sql`
+    select t.id, t.title, t.trip_date::text as trip_date, s.id as stop_id, s.stop::int as stop
+    from (select id, trip_id, destination_id, row_number() over (partition by trip_id order by position) as stop
           from trip_stops) s
     join ${trips} t on t.id = s.trip_id
     where s.destination_id = ${id}
-    order by t.trip_date desc nulls first, t.created_at desc`);
+    order by t.trip_date desc nulls first, t.created_at desc, s.stop`);
+  const [visitPhotos, ready] = await Promise.all([stopPhotos(onTrips.map((t) => t.stop_id)), storageReady()]);
   const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in the laptop's time zone
 
   return (
@@ -48,8 +51,10 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               <p className="text-muted">Not on a trip yet. Open a trip and add this place as a stop.</p>
             ) : (
               <ul className="border-t border-rule">
-                {onTrips.map((t) => (
-                  <li key={`${t.id}-${t.stop}`} className="border-b border-rule">
+                {onTrips.map((t) => {
+                  const mine = visitPhotos.filter((p) => p.stopId === t.stop_id);
+                  return (
+                  <li key={t.stop_id} className="border-b border-rule">
                     <Link href={`/trips/${t.id}`} className="group flex items-center gap-3 py-3 hover:bg-white sm:px-3">
                       <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-route text-sm font-bold text-white tabular-nums">{t.stop}</span>
                       <span className="flex-1 font-extrabold group-hover:underline">{t.title}</span>
@@ -57,8 +62,19 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                         <span className="sr-only">Stop {t.stop} · </span>{formatDay(t.trip_date)}
                       </span>
                     </Link>
+                    <div className="flex flex-col gap-2 pb-3 pl-11 sm:pl-14">
+                      {mine.length > 0 && (
+                        <ul aria-label={`Photos from ${t.title}`} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                          {mine.slice(0, 6).map((p) => <li key={p.id} className="min-w-0"><PhotoLink photo={p} ready={ready} /></li>)}
+                        </ul>
+                      )}
+                      <Link href={`/trips/${t.id}/timeline#stop-${t.stop_id}`} className={`${link} inline-flex min-h-11 items-center self-start text-sm`}>
+                        {mine.length > 6 ? `All ${mine.length} photos on the timeline` : "See it on the timeline"}
+                      </Link>
+                    </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </section>

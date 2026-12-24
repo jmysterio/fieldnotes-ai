@@ -2,6 +2,85 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Route map (master plan Phase 7)
+
+**Assumed (change if wrong):**
+- The map loads only after "Show the map" is pressed. Opening a trip sends Google nothing.
+- A stop needs a town or coordinates to be on the map. The plan says "name, town"; a name alone could land in another state.
+- Past Google's limit of 20 stops between start and end, the ones just before the last are skipped, and the page says so.
+- The stop list is always there, because the app can't tell when Google's map fails to load.
+
+**Cost:** Google lists the Maps Embed API as free with no limits, but the project needs billing turned on. That's the owner's choice to make.
+
+## 2026-12-23: Backups and restore (master plan Phase 6)
+
+**Assumed (change if wrong):**
+- A restore empties the database first, inside one transaction. `pg_restore --clean` alone leaves tables that are newer than the backup, and the next migration then fails on them.
+- It refuses while anything else is connected, so the app can't write halfway through.
+- The backup it makes first never deletes older ones, because the one being restored could be the oldest.
+- The Trips page warns after two days, not one. A laptop that was off for a night isn't a fault.
+- `BACKUP_KEEP` with a typo stops the backup. Guessing could delete backups.
+
+## 2026-12-23: Exports (master plan Phase 5)
+
+**New package:** `fflate` 0.8.4 for ZIP files, one of the two the plan allowed. No dependencies of its own, no known vulnerabilities. It can't write a ZIP over 4 GB, so bigger ones are refused with a message.
+
+**Assumed (change if wrong):**
+- Photos are picked per trip, not per post, with favorites ticked to start with.
+- ZIP names come from the stop, never the camera's file name, because that could name a private place.
+- The layout check (`tests/export-schema.ts`) lives in the tests. There's no import yet, so the app itself has no use for it.
+- AI prompts and AI spending stay out of the download.
+- A private stop that has photos can't be removed. Before this, its photos became "Between stops" and would have gone into downloads.
+
+## 2026-12-23: AI drafts (master plan Phase 4)
+
+**New packages:** `zod` 4.6.7 (checks the shape of an AI's answer) and `@anthropic-ai/sdk` 1.25.0 (the paid API, off). Both were approved in the plan. No known vulnerabilities.
+
+**Assumed (change if wrong):**
+- The AI gets the ride report, and the names, research and source notes of public places on the trip. Not the title, date, trip notes, towns, links, coordinates or photos.
+- Pasting is the "manual provider". It has no code that calls anything, so there's no class for it.
+- "AI is off" stops the app from sending. Copy and paste, and editing drafts, always work.
+- If the trip changed after the prompt was copied, the answer isn't saved the first time, because it would be checked against different notes.
+- An answer or edit that names a private place or home isn't saved, because drafts are meant for posting.
+
+**Spending:** the highest possible price is written to `ai_usage` before the call, then corrected. A call that dies halfway keeps that price. No retries and no fallback model, because the cap wouldn't know their price.
+
+**Checks on the prompt:** ten made-up trips, one with a hidden instruction and one that tries to break out of its block. They prove what goes in, not how well a real AI behaves.
+
+## 2026-12-23: Content board (master plan Phase 3)
+
+**Assumed (change if wrong):**
+- The stage a checklist adds up to is worked out each time and never saved. Only the owner's own move is saved (`trip_workflow.manual_stage`), so neither can overwrite the other. `trips.board_stage` stays but the board doesn't read it.
+- A trip's checklist is made once. The `trip_workflow` row records that, so removed items never come back.
+- Trips completed before this get their checklist when "Mark completed" is pressed on the checklist page, or when their card is moved.
+- With every edit finished and some uploads left, a trip is "Ready to post", even if some are posted.
+- On a phone, moving cards, adding or removing items and file locations are hidden. That's for ease of use only: the server's checks are the same everywhere.
+
+**Surprise:** Next.js can keep the old screen after a save if the address barely changes. `act()` now calls `revalidatePath`, so every save redraws.
+
+## 2026-12-23: Timeline (master plan Phase 2)
+
+**Assumed (change if wrong):**
+- The timeline is its own read-only page. The trip page stays the place to plan and edit.
+- Photos with no stop sit in one "Between stops" group after the stops. Placing them between two stops would be a guess.
+- No visit time is shown for a stop, only each photo's own time, or "Time unknown".
+- `favorite` is a column on `photos`. A trip's first favorite is its cover picture.
+- Browser tests run one at a time, because they share one database. In parallel, one test's new trip broke another test's "newest trip" on GitHub.
+
+## 2026-12-23: Photos (master plan Phase 1)
+
+**Decided (owner):** no GPS, no raw EXIF, small copies only, in a folder they picked on the laptop.
+
+**Assumed (change if wrong):**
+- `sharp` 0.35.5 (Apache-2.0, on the plan's approved list, already installed through Next) makes the copies. It's now listed directly, at the same version. No EXIF package: `src/lib/photos/exif.ts` reads three tags and never looks at the GPS block.
+- A photo's record is written last, once both copies are in place, so the plan's `processing_status`, `display_path` and `thumb_path` columns aren't needed. File names come from the photo's id.
+- The same file can't be added twice, on any trip. The page says it was skipped.
+- Capture time is the camera's own clock with no time zone, because most cameras don't record one.
+- A file name with a home word in it is saved as "photo".
+- Photos and trips with photos can't be deleted while the photo folder is unplugged, so no copies are left behind.
+- 20 GB limit, changed with `PHOTO_LIMIT_GB`.
+- Each database gets its own subfolder in `PHOTO_DATA_DIR`. Without it, live and dev pointing at one folder meant `photos:check -- --fix` run from dev would have deleted the live photos. Found in the review, before anything was deployed.
+
 ## 2026-12-23: Master plan, and Phase 0 built
 
 **Context:** the owner wants the rest of the app built in the next few nights, from one plan (`docs/plans/master-plan.md`). Progress is in `BUILD_STATE.md`.
