@@ -1,0 +1,38 @@
+{
+  "first_look_minutes": 5,
+  "max_wait_minutes": 20,
+  "poll_seconds": 30,
+  "required_checks": [
+    "check",
+    "Secret scan (blocking)"
+  ],
+  "visual_paths": [
+    "src/app/*.tsx",
+    "src/app/*.css",
+    "src/components/*",
+    "public/*"
+  ],
+  "sensitive_paths": [
+    "drizzle/*",
+    "*migrations/*",
+    "*migrate*",
+    "*schema*",
+    "*.sql",
+    "*auth*",
+    "*login*",
+    "*logout*",
+    "*session*",
+    "*password*",
+    "*.env*",
+    "*secret*",
+    ".github/*",
+    ".githooks/*",
+    "scripts/deploy*",
+    "DEVOPS.md"
+  ],
+  "dispatch_workflows": [
+    "ci.yml",
+    "security.yml"
+  ],
+  "dry_run": true
+}

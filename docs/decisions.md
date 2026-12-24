@@ -2,6 +2,20 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-15: Release gate for feature PRs
+
+**Context:** the owner wants feature PRs into a release branch merged without waiting on them when every check passes. A release PR into `main` stays theirs. Built in Agent Hub (release PRs 39 and 49) and installed here.
+
+**Decided (owner, 2026-12-14):**
+- The gate looks once, 5 minutes after a feature PR opens. A new push doesn't restart that wait.
+- Any open critical or high Dependabot alert blocks an auto-merge.
+- Merge commits only.
+
+**Assumed (change if wrong):**
+- Visual PRs (files under `visual_paths` in `.github/release-gate.json`) always wait for the owner's phone check.
+- Sign-in, session and password files count as sensitive along with the `DEVOPS.md` list, so the gate never merges them.
+- The gate starts in report-only mode (`dry_run: true`). It's turned on in its own PR after the first live test.
+
 ## 2026-12-13: Adopted the DevOps baseline
 
 **Context:** the live app ran from the repo folder, on the same port (3000) and the same database as dev work. Every dev session touched real trips, and rebuilding in the repo folder swapped files under the running app (on 2026-12-13 a build left the live app without its CSS until it was restarted).
