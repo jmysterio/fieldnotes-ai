@@ -84,10 +84,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
           <section aria-labelledby="your-data" className="mt-6">
             <h2 id="your-data" className={h2}>Your data</h2>
-            <p className="mt-1 text-sm text-muted">One file with your trips, stops, ride reports, shot lists, checklists, destinations and sources. Private places and route links are left out.</p>
-            <a href="/api/export" className={`${button} mt-3`}>
-              <Icon name="download" className="size-4" /> Download my data
-            </a>
+            <p className="mt-1 text-sm text-muted">One file with your trips, stops, ride reports, shot lists, checklists, drafts, photo details, destinations and sources. Private places, their photos and route links are left out.</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <a href="/api/export" className={button}>
+                <Icon name="download" className="size-4" /> Download my data
+              </a>
+              <a href="/api/export?photos=1" className={button}>
+                <Icon name="download" className="size-4" /> Data and photos
+              </a>
+            </div>
           </section>
         </div>
       </main>

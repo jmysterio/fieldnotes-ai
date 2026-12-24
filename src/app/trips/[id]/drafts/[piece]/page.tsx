@@ -15,7 +15,7 @@ import type { Review } from "@/lib/drafts/answer";
 import { PIECES, pieceOf } from "@/lib/drafts/pieces";
 import { buildPrompt } from "@/lib/drafts/prompt";
 import { isId } from "@/lib/form";
-import { HomeDataError } from "@/lib/home-guard";
+import { assertNoHomeData, HomeDataError } from "@/lib/home-guard";
 import { Copy } from "./copy";
 
 const KINDS: Record<Review["claims"][number]["kind"], string> = {
@@ -34,12 +34,23 @@ export default async function DraftsPage({ params, searchParams }: PageProps<"/t
   const [trip] = await db.select({ title: trips.title, tripDate: trips.tripDate }).from(trips).where(eq(trips.id, id));
   if (!trip) notFound();
 
-  const drafts = await db
+  const rows = await db
     .select({ draft: aiDrafts, edited: aiDraftEdits.text })
     .from(aiDrafts)
     .leftJoin(aiDraftEdits, eq(aiDraftEdits.draftId, aiDrafts.id))
     .where(and(eq(aiDrafts.tripId, id), eq(aiDrafts.pieceCode, piece.code)))
     .orderBy(desc(aiDrafts.createdAt), asc(aiDrafts.optionIndex));
+  // a place can become private after a draft was saved, so check again before offering to copy it
+  const drafts = await Promise.all(
+    rows.map(async (row) => {
+      const text = row.edited ?? row.draft.originalText;
+      const safe = await assertNoHomeData(text, "draftText").then(() => true, (e) => {
+        if (e instanceof HomeDataError) return false;
+        throw e;
+      });
+      return { ...row, text, safe };
+    }),
+  );
   const config = apiConfig();
   const on = config !== null && (await aiEnabled());
   const prompt = await buildPrompt(id, piece).catch((e) => {
@@ -120,8 +131,9 @@ export default async function DraftsPage({ params, searchParams }: PageProps<"/t
 
         <section aria-labelledby="drafts" className="flex flex-col gap-4">
           <h2 id="drafts" className={h2}>Your drafts</h2>
+          <Link href={`/trips/${id}/download`} className={`${link} inline-flex min-h-11 items-center self-start`}>Download photos for this post</Link>
           {drafts.length === 0 && <p className="text-muted">None yet. Each answer adds two, and never changes the ones you have.</p>}
-          {drafts.map(({ draft, edited }) => (
+          {drafts.map(({ draft, edited, text, safe }) => (
             <article key={draft.id} id={`draft-${draft.id}`} aria-label={`Option ${draft.optionIndex}`} className={`${panel} flex scroll-mt-4 flex-col gap-4`}>
               <p className="text-sm text-muted">
                 Option {draft.optionIndex}, {draft.createdAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}, {draft.model ? `written by ${draft.model}` : "pasted in"}
@@ -138,10 +150,15 @@ export default async function DraftsPage({ params, searchParams }: PageProps<"/t
                 <input type="hidden" name="draftId" value={draft.id} />
                 <label className={`${label} w-full`}>
                   Your version
-                  <textarea name="text" required maxLength={11_000} rows={8} defaultValue={edited ?? draft.originalText} className={`${input} py-2`} />
+                  <textarea name="text" required maxLength={11_000} rows={8} defaultValue={text} className={`${input} py-2`} />
                 </label>
                 <button type="submit" className={button}>Save my version</button>
               </KeepForm>
+              {safe ? (
+                <Copy text={text} className={button}>Copy saved text</Copy>
+              ) : (
+                <p className="font-semibold">This names a private place or something on your home list. Take it out and save before you copy it.</p>
+              )}
               {edited !== null && (
                 <details>
                   <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-water underline">What the AI wrote</summary>

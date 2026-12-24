@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { deletePhotos, labelPhotos, setPhotoClock } from "@/app/actions";
 import { PhotoLink } from "@/app/photo";
 import { button, h2, input, label } from "@/app/ui";
@@ -29,6 +30,7 @@ export async function TripPhotos({ tripId, stops }: { tripId: string; stops: { i
       {used > limit * 0.9 && <p className="border-2 border-band bg-white p-4 font-semibold">Photo storage is almost full. Nothing gets deleted on its own.</p>}
       {ready && <AddPhotos tripId={tripId} />}
 
+      {list.length > 0 && <Link href={`/trips/${tripId}/download`} className={`${button} self-start`}>Download photos</Link>}
       {list.length > 0 && (
         <form className="flex flex-col gap-4">
           <input type="hidden" name="tripId" value={tripId} />

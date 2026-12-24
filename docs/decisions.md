@@ -2,6 +2,17 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Exports (master plan Phase 5)
+
+**New package:** `fflate` 0.8.4 for ZIP files, one of the two the plan allowed. No dependencies of its own, no known vulnerabilities. It can't write a ZIP over 4 GB, so bigger ones are refused with a message.
+
+**Assumed (change if wrong):**
+- Photos are picked per trip, not per post, with favorites ticked to start with.
+- ZIP names come from the stop, never the camera's file name, because that could name a private place.
+- The layout check (`tests/export-schema.ts`) lives in the tests. There's no import yet, so the app itself has no use for it.
+- AI prompts and AI spending stay out of the download.
+- A private stop that has photos can't be removed. Before this, its photos became "Between stops" and would have gone into downloads.
+
 ## 2026-12-23: AI drafts (master plan Phase 4)
 
 **New packages:** `zod` 4.6.7 (checks the shape of an AI's answer) and `@anthropic-ai/sdk` 1.25.0 (the paid API, off). Both were approved in the plan. No known vulnerabilities.

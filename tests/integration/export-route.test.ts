@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { GET as exportData } from "@/app/api/export/route";
+import { exportSchema } from "../export-schema";
 import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db, sql } from "@/lib/db";
 import { destinations, sessions, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
@@ -65,7 +66,7 @@ describe("GET /api/export", () => {
     for (const secret of ["Friend's garage", "Hiddenville", "41.111", "-81.222", "Gate code", "private.example", "garage door", "Alarm on", "maps.app.goo.gl", "routeLink", hidden.id]) {
       expect(text).not.toContain(secret);
     }
-    const data = JSON.parse(text);
+    const data = exportSchema.parse(JSON.parse(text));
     expect(data.privatePlacesLeftOut).toBe(1);
     expect(data.trips).toEqual([
       {
@@ -79,6 +80,7 @@ describe("GET /api/export", () => {
           { place: "Brandywine Falls", placeId: falls.id, shots: [{ shot: "Falls from the deck", done: true }] },
           { place: "Private place" },
         ],
+        photos: [],
         movedTo: null,
         checklist: [],
         drafts: [],

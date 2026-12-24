@@ -235,7 +235,17 @@ export async function moveStop(form: FormData) {
 
 export async function removeStop(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "stopRemoved", async () => {
-    await db.delete(tripStops).where(eq(tripStops.id, id(form, "stopId")));
+    const stopId = id(form, "stopId");
+    // its photos would become "Between stops", which downloads include
+    const [hidden] = await db
+      .select({ id: photos.id })
+      .from(photos)
+      .innerJoin(tripStops, eq(tripStops.id, photos.stopId))
+      .innerJoin(destinations, eq(destinations.id, tripStops.destinationId))
+      .where(and(eq(photos.stopId, stopId), eq(destinations.isPrivate, true)))
+      .limit(1);
+    if (hidden) throw new InvalidInput("privatePhotos");
+    await db.delete(tripStops).where(eq(tripStops.id, stopId));
   });
 }
 
