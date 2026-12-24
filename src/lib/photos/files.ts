@@ -1,7 +1,7 @@
 // Where photo copies live and what they're called. No "@/" imports here: scripts/check-photos.mts loads it too.
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { access, rename, rm, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
@@ -25,7 +25,11 @@ export class StorageUnavailable extends Error {
   }
 }
 
-/** The photo folder. Never creates it: on an unplugged drive that would quietly save somewhere else. */
+/**
+ * This database's own folder inside PHOTO_DATA_DIR, so the live app and the dev copy can share one setting
+ * and photos:check can never take the other one's photos for leftovers.
+ * Never creates PHOTO_DATA_DIR itself: on an unplugged drive that would quietly save somewhere else.
+ */
 export async function photoDir(): Promise<string> {
   const dir = process.env.PHOTO_DATA_DIR?.trim();
   if (!dir || !isAbsolute(dir)) throw new StorageUnavailable();
@@ -34,10 +38,12 @@ export async function photoDir(): Promise<string> {
   try {
     if (!(await stat(dir)).isDirectory()) throw new StorageUnavailable();
     await access(dir, constants.W_OK);
+    const own = join(dir, decodeURIComponent(new URL(process.env.DATABASE_URL!).pathname.slice(1)));
+    await mkdir(own, { recursive: true });
+    return own;
   } catch {
     throw new StorageUnavailable();
   }
-  return dir;
 }
 
 /** Writes both copies. Each appears under its real name only once it's complete; a failure leaves neither. */

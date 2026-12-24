@@ -14,6 +14,7 @@ All decisions made while working with Claude, newest first. This is the one deci
 - A file name with a home word in it is saved as "photo".
 - Photos and trips with photos can't be deleted while the photo folder is unplugged, so no copies are left behind.
 - 20 GB limit, changed with `PHOTO_LIMIT_GB`.
+- Each database gets its own subfolder in `PHOTO_DATA_DIR`. Without it, live and dev pointing at one folder meant `photos:check -- --fix` run from dev would have deleted the live photos. Found in the review, before anything was deployed.
 
 ## 2026-12-23: Master plan, and Phase 0 built
 

@@ -22,7 +22,9 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (name === SESSION_COOKIE && token ? { value: token } : undefined) }),
 }));
 
-const FOLDER = process.env.PHOTO_DATA_DIR!;
+const ROOT = process.env.PHOTO_DATA_DIR!;
+const DATABASE = new URL(process.env.DATABASE_URL!).pathname.slice(1);
+const FOLDER = join(ROOT, DATABASE); // each database keeps its photos in its own subfolder
 const form = (fields: Record<string, string>, ticked: string[] = []) => {
   const f = new FormData();
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
@@ -65,7 +67,8 @@ beforeEach(async () => {
   await db.delete(trips);
   await db.delete(destinations);
   await db.delete(sessions);
-  for (const f of await readdir(FOLDER)) await rm(join(FOLDER, f), { recursive: true });
+  await rm(FOLDER, { recursive: true, force: true });
+  await mkdir(FOLDER);
   token = await createSession();
   tripId = await newTrip();
   uploadsBefore = await uploadsLeft();
@@ -76,7 +79,7 @@ afterEach(async () => {
   expect(await uploadsLeft()).toEqual(uploadsBefore); // no test may leave an upload behind, passing or failing
 });
 afterAll(async () => {
-  await rm(FOLDER, { recursive: true, force: true });
+  await rm(ROOT, { recursive: true, force: true });
   await sql.end();
 });
 
@@ -287,30 +290,41 @@ describe("photos:check after a crash", () => {
 
   it("reports first, then deletes only its own old leftovers", async () => {
     const id = await add(tripId);
-    const dir = await mkdtemp(join(tmpdir(), "fieldbook-check-"));
+    const root = await mkdtemp(join(tmpdir(), "fieldbook-check-"));
+    const dir = join(root, DATABASE);
     try {
+      await mkdir(dir);
+      // the live app sharing the same PHOTO_DATA_DIR: its photos aren't in this database, and must never count as leftovers
+      const live = join(root, "some_other_database", photoFile(crypto.randomUUID(), "display"));
+      const above = join(root, photoFile(crypto.randomUUID(), "display"));
+      await mkdir(join(root, "some_other_database"));
+      for (const f of [live, above]) {
+        await writeFile(f, "x");
+        await utimes(f, new Date(0), new Date(0));
+      }
       const old = (n: string) => utimes(join(dir, n), new Date(0), new Date(0));
       const lost = photoFile(crypto.randomUUID(), "display");
       const half = `${photoFile(id, "thumb")}.${crypto.randomUUID()}.tmp`;
       const fresh = photoFile(crypto.randomUUID(), "display");
       const mine = [photoFile(id, "display"), photoFile(id, "thumb"), "my original.jpg"];
-      await mkdir(join(dir, "fieldbook-uploads"));
-      const stuck = join("fieldbook-uploads", "a.upload");
+      await mkdir(join(root, "fieldbook-uploads"));
+      const stuck = join("..", "fieldbook-uploads", "a.upload");
       for (const n of [lost, half, fresh, stuck, ...mine]) await writeFile(join(dir, n), "x");
       for (const n of [lost, half, stuck, ...mine]) await old(n);
 
-      expect(check(dir)).toMatchObject({ ok: true, out: expect.stringContaining("1 photos. 0 with a missing file. 3 leftover files.") });
+      expect(check(root)).toMatchObject({ ok: true, out: expect.stringContaining("1 photos. 0 with a missing file. 3 leftover files.") });
       expect(existsSync(join(dir, lost))).toBe(true);
-      check(dir, "--fix");
+      check(root, "--fix");
+      for (const f of [live, above]) expect(existsSync(f)).toBe(true);
       for (const n of [lost, half, stuck]) expect(existsSync(join(dir, n))).toBe(false);
       for (const n of [fresh, ...mine]) expect(existsSync(join(dir, n))).toBe(true);
 
       await rm(join(dir, photoFile(id, "thumb")));
-      const after = check(dir);
+      const after = check(root);
       expect(after.ok).toBe(false);
       expect(after.out).toContain(`Missing a file: photo ${id}`);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await rm(root, { recursive: true, force: true });
     }
   });
 });

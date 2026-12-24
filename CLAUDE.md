@@ -32,6 +32,15 @@ This repo's own rules, on top of Agent Hub's: the **What's different here** sect
 - **Never leave main broken.** Failure demos only happen inside tests or a throwaway branch.
 - Update `docs/learning/STATUS.md` at the end of each phase. Never claim tests, CI, backup, restore or deploy succeeded without evidence.
 
+## Pushing without tripping the guard
+`git-guard.sh` reads a whole command as one line, so an innocent word next to a push stops it. Its rules are right; write commands that fit them (owner, 2026-12-24).
+- **A push is its own command, with nothing else in it:** `git push -u origin <branch>`. Commit, check runs and look at other branches in separate commands.
+- Name the branch every time. Merges are also separate commands, and the owner does the ones into the live branch.
+- These always stop and ask the owner: `gh pr merge`, `git reset --hard`, `git clean -f`, `git checkout .`, `git restore .`, `git stash drop`, `git branch -D`. Don't use them for tidying up.
+- Commands that name an environment file, `.env.example` included, are refused. The owner edits those.
+- If the guard still blocks something, stop and tell the owner. Don't run it another way.
+- **Order for a feature:** story, build, checks, push, `/ponytail-review` and its fixes, then the pull request, then a comment on it that starts `Ponytail review:` and names the full commit.
+
 ## Phone checks
 This app runs on the iPhone, so the global phone-apps guide applies. After every visual change: open it at 393 px in the Claude browser, review it against `DESIGN.md`, fix what you find, then give the owner a QR code to the dev check's Tailscale address (port 10000; `tailscale serve status` shows it). The Claude browser blocks scripts on the `ts.net` address, so do the 393 px check on `http://localhost:3001`, which is the same build. Never make the owner type a URL.
 
@@ -44,7 +53,7 @@ This app runs on the iPhone, so the global phone-apps guide applies. After every
 - **humanizer** for story-draft tone (M5). **hallmark / impeccable** for UI look (M3+).
 
 ## Data and privacy rules (critical)
-- Photo copies live in the folder named by `PHOTO_DATA_DIR`, outside the repo, **never in the repo or `public/`**. The code refuses a folder inside the app. Tests use sanitized fixtures only. Don't open the owner's real photos.
+- Photo copies live in the folder named by `PHOTO_DATA_DIR`, outside the repo, in a subfolder per database (so live and dev never mix), **never in the repo or `public/`**. The code refuses a folder inside the app. Tests use sanitized fixtures only. Don't open the owner's real photos.
 - Backups: `npm run db:backup` dumps the database to `Documents\Input Data\XRFieldbook\backups\` and keeps the newest 14. The Windows task "XR Fieldbook nightly backup" runs it at 3 a.m. (README has run, check and restore steps). Input Data is never pulled into the repo.
 - Originals are never kept (owner, 2026-12-24): an upload becomes two small JPEGs with no metadata, and the upload is deleted.
 - GPS and raw EXIF are never stored, only capture time, make and model (owner, 2026-12-24). Camera facts, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
