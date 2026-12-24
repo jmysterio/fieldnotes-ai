@@ -1,4 +1,4 @@
-import { boolean, date, doublePrecision, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, doublePrecision, index, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 // The cookie holds a random token; only its SHA-256 is stored, so a DB leak can't be replayed as a login.
 export const sessions = pgTable("sessions", {
@@ -18,7 +18,7 @@ export const trips = pgTable("trips", {
   // A link from Google Maps' Share button (or another route app); "" when there's none.
   routeUrl: text("route_url").notNull().default(""),
   status: tripStatus("status").notNull().default("planned"),
-  // The first stage only, set when a trip is completed. The board phase keeps calculated and hand-picked stages apart.
+  // Not used by the board: it works the stage out from the checklist, and trip_workflow keeps the owner's own move.
   boardStage: boardStage("board_stage"),
   // What happened on the ride, written afterwards. Null until there is one.
   rideReport: text("ride_report"),
@@ -108,6 +108,33 @@ export const photoCorrections = pgTable("photo_corrections", {
   timeOffsetMinutes: integer("time_offset_minutes").notNull().default(0),
   note: text("note").notNull().default(""),
 });
+
+// One row per trip that has been completed at least once. Its row means the checklist was already made.
+export const tripWorkflow = pgTable("trip_workflow", {
+  tripId: uuid("trip_id")
+    .primaryKey()
+    .references(() => trips.id, { onDelete: "cascade" }),
+  // Where the owner put the card. Null means the checklist decides.
+  manualStage: boardStage("manual_stage"),
+});
+
+export const itemKind = pgEnum("checklist_kind", ["edit", "upload"]);
+export const itemState = pgEnum("checklist_state", ["todo", "done", "skipped"]);
+
+// A trip's own list. Names and order are copied from the defaults, so later changes to those don't touch it.
+export const checklistItems = pgTable("checklist_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tripId: uuid("trip_id").notNull().references(() => trips.id, { onDelete: "cascade" }),
+  kind: itemKind("kind").notNull(),
+  code: text("code").notNull(),
+  label: text("label").notNull(),
+  position: integer("position").notNull(),
+  state: itemState("state").notNull().default("todo"),
+  // Where the owner keeps the file. Only ever shown, never opened or fetched.
+  fileLocation: text("file_location").notNull().default(""),
+  postUrl: text("post_url").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [unique("checklist_items_trip_code").on(t.tripId, t.code)]);
 
 // App-wide switches, one row each. A missing row means the safe default (AI off).
 export const settings = pgTable("settings", {

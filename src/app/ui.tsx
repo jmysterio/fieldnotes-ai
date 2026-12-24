@@ -19,7 +19,7 @@ export const h2 = "text-lg font-extrabold";
 export const link = "font-semibold text-water underline";
 
 /** The brochure's black title band, with the page title and the app menu. */
-export function Band({ title, current, children }: { title: ReactNode; current?: "trips" | "destinations"; children?: ReactNode }) {
+export function Band({ title, current, children }: { title: ReactNode; current?: "trips" | "destinations" | "board"; children?: ReactNode }) {
   const navLink = (href: string, name: string, here: boolean) => (
     <Link
       href={href}
@@ -38,6 +38,7 @@ export function Band({ title, current, children }: { title: ReactNode; current?:
             <span className="mr-auto hidden text-sm font-bold tracking-wide text-white/75 sm:inline lg:hidden">XR Fieldbook</span>
             {navLink("/", "Trips", current === "trips")}
             {navLink("/destinations", "Destinations", current === "destinations")}
+            {navLink("/board", "Board", current === "board")}
           </nav>
         </div>
       </header>
@@ -86,6 +87,10 @@ const MESSAGES: Record<string, string> = {
   homeText: "Something in that form is on your home list, so nothing was saved. Take it out and save again.",
   exportBlocked: "The download stopped here. Something on this page names a private place or is on your home list. Take it out, then download again.",
   photo: "Tick at least one photo first.",
+  itemId: "That item wasn't found. Refresh and try again.",
+  label: "Give the item a name, up to 200 characters.",
+  postUrl: "That link wasn't saved. It has to start with https://.",
+  fileLocation: "That file location is too long. Keep it under 500 characters.",
   minutes: "Enter whole minutes, like 60 or -60.",
   storage: "The photo folder can't be reached, so nothing was deleted. Check that the drive is plugged in, then try again.",
   confirm: "Tick the box to confirm the delete.",
@@ -121,6 +126,10 @@ const SAVED: Record<string, string> = {
   photosLabeled: "Photos labeled",
   photosClock: "Photo times fixed",
   photosDeleted: "Photos deleted",
+  cardMoved: "Card moved",
+  itemSaved: "Checklist saved",
+  itemAdded: "Item added",
+  itemRemoved: "Item removed",
   photoFavorite: "Added to favorites",
   photoUnfavorite: "Removed from favorites",
   destinationCreated: "Destination saved",
@@ -197,7 +206,7 @@ export function SourceLink({ url }: { url: string }) {
 /** What to export for each platform, so editing on the laptop targets the right size from the start. */
 export function ExportSpecs() {
   return (
-    <section aria-labelledby="export-specs" className={panel}>
+    <section aria-labelledby="export-specs" className={`${panel} scroll-mt-4`}>
       <h2 id="export-specs" className={h2}>Export specs</h2>
       <p className="mt-1 text-sm text-muted">From each platform&apos;s help pages, checked {formatDay(CHECKED_ON)}.</p>
       {EXPORT_SPECS.map((p) => (

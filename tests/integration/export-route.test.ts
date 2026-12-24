@@ -79,6 +79,8 @@ describe("GET /api/export", () => {
           { place: "Brandywine Falls", placeId: falls.id, shots: [{ shot: "Falls from the deck", done: true }] },
           { place: "Private place" },
         ],
+        movedTo: null,
+        checklist: [],
       },
     ]);
     expect(data.destinations).toEqual([

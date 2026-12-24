@@ -2,14 +2,15 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** Phase 3 (content board and checklists), on `feature/phase-3-board`.
+**Next step:** Phase 4 (AI content drafts), on `feature/phase-4-drafts`. Free copy and paste is the default; the paid API stays off.
 
 | Phase | State |
 |---|---|
 | 0. Foundation, privacy, trip fields | Done. Merged into `main` ([PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32), [PR 33](https://github.com/jmysterio/fieldnotes-ai/pull/33)), not deployed |
 | 1. Photos | Built and tested on dev. [PR 34](https://github.com/jmysterio/fieldnotes-ai/pull/34) into `release/2026-12-23b`, waiting for the owner |
-| 2. Timeline | Built and tested on dev, on top of Phase 1. Its pull request comes after PR 34 |
-| 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
+| 2. Timeline | Built and tested on dev. [PR 35](https://github.com/jmysterio/fieldnotes-ai/pull/35), after PR 34 |
+| 3. Board | Built and tested on dev, on top of Phase 2. Its pull request comes after PR 35 |
+| 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
@@ -37,6 +38,15 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 **Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, and browser tests at desktop and 393 px, on Windows with made-up photos. Not checked: a real iPhone.
 
 **Migration:** `0006_photo_favorite.sql` adds one column, off by default. Dev and test databases only.
+
+## Phase 3
+**Done:** a board at `/board` (Completed, Editing, Ready to post, Posted), a checklist for each completed trip, moving a card by hand without ticking anything, post links with a Share button, and the checklist in "Download my data". Export specs moved from `/specs` onto the board.
+
+**Also fixed:** after two quick saves on any page, the second could be saved but not shown until a refresh.
+
+**Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, and browser tests at desktop and 393 px, on Windows. Not checked: a real iPhone, including its share sheet.
+
+**Migration:** `0007_board.sql` adds `trip_workflow` and `checklist_items`. Dev and test databases only.
 
 ## Known issues and risks
 - Text typed in Trip details is lost if another button on the trip page is pressed before "Save trip". It was like this before the master plan. Not fixed.

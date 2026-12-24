@@ -2,6 +2,17 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Content board (master plan Phase 3)
+
+**Assumed (change if wrong):**
+- The stage a checklist adds up to is worked out each time and never saved. Only the owner's own move is saved (`trip_workflow.manual_stage`), so neither can overwrite the other. `trips.board_stage` stays but the board doesn't read it.
+- A trip's checklist is made once. The `trip_workflow` row records that, so removed items never come back.
+- Trips completed before this get their checklist when "Mark completed" is pressed on the checklist page, or when their card is moved.
+- With every edit finished and some uploads left, a trip is "Ready to post", even if some are posted.
+- On a phone, moving cards, adding or removing items and file locations are hidden. That's for ease of use only: the server's checks are the same everywhere.
+
+**Surprise:** Next.js can keep the old screen after a save if the address barely changes. `act()` now calls `revalidatePath`, so every save redraws.
+
 ## 2026-12-23: Timeline (master plan Phase 2)
 
 **Assumed (change if wrong):**
