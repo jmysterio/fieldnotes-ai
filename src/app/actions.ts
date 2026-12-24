@@ -230,6 +230,16 @@ export async function setPhotoClock(form: FormData) {
   });
 }
 
+/** Sent from the timeline, so it goes back there, to the same photo. */
+export async function setFavorite(form: FormData) {
+  const favorite = checked(form, "favorite");
+  await act(pageOf("trips", form, "tripId"), favorite ? "photoFavorite" : "photoUnfavorite", async () => {
+    const [tripId, photoId] = [id(form, "tripId"), id(form, "photoId")];
+    await db.update(photos).set({ favorite }).where(and(eq(photos.id, photoId), eq(photos.tripId, tripId)));
+    return `/trips/${tripId}/timeline#photo-${photoId}`;
+  });
+}
+
 export async function deletePhotos(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "photosDeleted", async () => {
     const { ids } = await tickedPhotos(form);

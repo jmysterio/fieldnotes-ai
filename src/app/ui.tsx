@@ -60,6 +60,7 @@ const PATHS = {
   alert: "M12 4l9 16H3L12 4zM12 10v4M12 17v.5",
   chevron: "M9 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
+  star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9L12 3.5z",
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
 } as const;
 export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
@@ -120,6 +121,8 @@ const SAVED: Record<string, string> = {
   photosLabeled: "Photos labeled",
   photosClock: "Photo times fixed",
   photosDeleted: "Photos deleted",
+  photoFavorite: "Added to favorites",
+  photoUnfavorite: "Removed from favorites",
   destinationCreated: "Destination saved",
   destinationSaved: "Destination saved",
   destinationDeleted: "Destination deleted",

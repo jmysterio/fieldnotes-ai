@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { photoCameraMeta, photoCorrections, photos } from "@/lib/db/schema";
 import { assertNoHomeTerms, HomeDataError } from "@/lib/home-guard";
@@ -76,16 +76,19 @@ export async function addPhoto(tripId: string, name: string, body: ReadableStrea
 /** Camera time plus the owner's clock fix. Null when the camera didn't say. */
 const takenAt = sql<string | null>`to_char(${photoCameraMeta.capturedAt} + coalesce(${photoCorrections.timeOffsetMinutes}, 0) * interval '1 minute', 'YYYY-MM-DD HH24:MI')`;
 
-/** A trip's photos in the order they were taken; ones with no time come last, in the order they were added. */
-export const tripPhotos = (tripId: string) =>
+/** Photos in the order they were taken; ones with no time come last, in the order they were added. */
+const photosWhere = (which: SQL) =>
   db
-    .select({ id: photos.id, stopId: photos.stopId, name: photos.originalFilename, takenAt, offset: sql<number>`coalesce(${photoCorrections.timeOffsetMinutes}, 0)` })
+    .select({ id: photos.id, stopId: photos.stopId, name: photos.originalFilename, favorite: photos.favorite, takenAt, offset: sql<number>`coalesce(${photoCorrections.timeOffsetMinutes}, 0)` })
     .from(photos)
     .leftJoin(photoCameraMeta, eq(photoCameraMeta.photoId, photos.id))
     .leftJoin(photoCorrections, eq(photoCorrections.photoId, photos.id))
-    .where(eq(photos.tripId, tripId))
+    .where(which)
     .orderBy(
       sql`${photoCameraMeta.capturedAt} + coalesce(${photoCorrections.timeOffsetMinutes}, 0) * interval '1 minute' asc nulls last`,
       asc(photos.createdAt),
       asc(photos.id),
     );
+
+export const tripPhotos = (tripId: string) => photosWhere(eq(photos.tripId, tripId));
+export const stopPhotos = (stopIds: string[]) => photosWhere(inArray(photos.stopId, stopIds));
