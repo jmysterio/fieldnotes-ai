@@ -5,8 +5,8 @@ import { Band, button, h2, Icon, input, label, Notes, panel, primary } from "@/a
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { destinations, photos, trips, tripStops } from "@/lib/db/schema";
-import { storageReady } from "@/lib/photos";
+import { destinations, trips, tripStops } from "@/lib/db/schema";
+import { tripCovers } from "@/lib/photos";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   await requireOwner();
@@ -20,10 +20,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .from(tripStops)
     .innerJoin(destinations, eq(destinations.id, tripStops.destinationId))
     .orderBy(asc(tripStops.position));
-  // each trip's first favorite, or its first photo, unless the photo folder is unplugged
-  const covers = (await storageReady())
-    ? await db.selectDistinctOn([photos.tripId], { tripId: photos.tripId, id: photos.id }).from(photos).orderBy(photos.tripId, desc(photos.favorite), asc(photos.createdAt), asc(photos.id))
-    : [];
+  const covers = await tripCovers();
   const stopNames = (tripId: string) => stops.filter((s) => s.tripId === tripId).map((s) => s.name);
 
   return (
@@ -53,12 +50,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <ul className="border-t border-rule">
               {list.map((t) => {
                 const names = stopNames(t.id);
-                const cover = covers.find((c) => c.tripId === t.id);
+                const cover = covers.get(t.id);
                 return (
                   <li key={t.id} className="border-b border-rule">
                     <Link href={`/trips/${t.id}`} className="group flex items-start gap-4 py-4 hover:bg-white sm:px-3">
                       {/* eslint-disable-next-line @next/next/no-img-element -- already small, and next/image can't send the login cookie */}
-                      {cover && <img src={`/api/photos/${cover.id}/thumb`} alt="" width={72} height={72} loading="lazy" className="size-18 shrink-0 object-cover" />}
+                      {cover && <img src={`/api/photos/${cover}/thumb`} alt="" width={72} height={72} loading="lazy" className="size-18 shrink-0 object-cover" />}
                       <span className="flex min-w-0 flex-1 flex-col gap-2">
                       <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                         <span className="text-xl font-extrabold group-hover:underline">{t.title}</span>
@@ -87,7 +84,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
           <section aria-labelledby="your-data" className="mt-6">
             <h2 id="your-data" className={h2}>Your data</h2>
-            <p className="mt-1 text-sm text-muted">One file with your trips, stops, ride reports, shot lists, destinations and sources. Private places and route links are left out.</p>
+            <p className="mt-1 text-sm text-muted">One file with your trips, stops, ride reports, shot lists, checklists, destinations and sources. Private places and route links are left out.</p>
             <a href="/api/export" className={`${button} mt-3`}>
               <Icon name="download" className="size-4" /> Download my data
             </a>

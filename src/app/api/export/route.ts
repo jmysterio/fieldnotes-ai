@@ -2,7 +2,7 @@ import { asc, desc, sql } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { denyUnlessOwner, seeOther } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { checklistItems, destinations, shots, sourceReferences, trips, tripStops, tripWorkflow } from "@/lib/db/schema";
 import { assertNoHomeData, HomeDataError } from "@/lib/home-guard";
 
 /** Every piece of text inside a value, one per line. Scanning the JSON itself would trip over its keys and \n codes. */
@@ -10,7 +10,7 @@ const textIn = (v: unknown): string =>
   typeof v === "string" ? v : v && typeof v === "object" ? Object.values(v).map(textIn).join("\n") : "";
 
 /**
- * "Download my data": every trip, stop, shot, destination and source as one readable JSON file.
+ * "Download my data": every trip, stop, shot, checklist, destination and source as one readable JSON file.
  * Private places are left out (name, town, coordinates, notes, sources, and their stops' shots). Route links and sessions never go in.
  * If the owner's own text still names a private place, nothing downloads and the browser goes to the page that needs fixing.
  */
@@ -24,6 +24,8 @@ export async function GET(req: NextRequest) {
       trips: await tx.select().from(trips).orderBy(sql`${trips.tripDate} desc nulls first`, desc(trips.createdAt)),
       stops: await tx.select().from(tripStops).orderBy(asc(tripStops.position)),
       shots: await tx.select().from(shots).orderBy(asc(shots.createdAt)),
+      items: await tx.select().from(checklistItems).orderBy(asc(checklistItems.position)),
+      workflow: await tx.select().from(tripWorkflow),
       places: await tx.select().from(destinations).orderBy(asc(destinations.name)),
       sources: await tx.select().from(sourceReferences).orderBy(desc(sourceReferences.checkedOn)),
     }),
@@ -49,6 +51,10 @@ export async function GET(req: NextRequest) {
           const mine = rows.shots.filter((shot) => shot.stopId === s.id);
           return { place: d.name, placeId: d.id, shots: mine.map((shot) => ({ shot: shot.text, done: shot.done })) };
         }),
+      movedTo: rows.workflow.find((w) => w.tripId === t.id)?.manualStage ?? null, // where the owner put it on the board
+      checklist: rows.items
+        .filter((i) => i.tripId === t.id)
+        .map((i) => ({ kind: i.kind, item: i.label, state: i.state, fileLocation: i.fileLocation, postUrl: i.postUrl })),
     })),
     destinations: rows.places
       .filter((d) => !d.isPrivate)
@@ -72,7 +78,9 @@ export async function GET(req: NextRequest) {
     for (const t of body.trips) {
       page = `/trips/${t.id}`;
       // the "Private place" label is ours, not the owner's text
-      await assertNoHomeData(textIn({ ...t, stops: t.stops.filter((s) => "placeId" in s) }), "export", privateNames);
+      await assertNoHomeData(textIn({ ...t, checklist: [], stops: t.stops.filter((s) => "placeId" in s) }), "export", privateNames);
+      page = `/trips/${t.id}/checklist`;
+      await assertNoHomeData(textIn(t.checklist), "export", privateNames);
     }
     for (const d of body.destinations) {
       page = `/destinations/${d.id}`;

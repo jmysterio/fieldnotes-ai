@@ -55,4 +55,12 @@ export function httpUrl(form: FormData, name: string): string {
   throw new InvalidInput(name);
 }
 
+/** An https link, or "" when it's left empty. */
+export function httpsUrl(form: FormData, name: string): string {
+  if (!raw(form, name)) return "";
+  const url = httpUrl(form, name);
+  if (!url.startsWith("https:")) throw new InvalidInput(name);
+  return url;
+}
+
 export const checked = (form: FormData, name: string) => form.get(name) === "on";

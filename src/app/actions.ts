@@ -2,11 +2,13 @@
 // Server actions: each export is reachable by any POST, not only our forms,
 // so every one goes through act(), which checks the login before touching the database.
 import { and, asc, desc, eq, gt, inArray, lt, max, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { destinations, photoCorrections, photos, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
-import { checked, day, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
+import { DEFAULT_ITEMS } from "@/lib/board";
+import { boardStage, checklistItems, destinations, itemKind, itemState, photoCorrections, photos, shots, sourceReferences, trips, tripStops, tripWorkflow } from "@/lib/db/schema";
+import { checked, day, httpsUrl, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
 import { assertNoHomeData, assertNoHomeTerms, HomeDataError } from "@/lib/home-guard";
 import { deleteCopies, photoDir, StorageUnavailable } from "@/lib/photos/files";
 
@@ -24,6 +26,7 @@ async function act(back: string, saved: string, work: () => Promise<string | voi
     throw e;
   }
   const [path, hash] = (to ?? back).split("#"); // a #stop-… lands the phone back on that stop, not the top
+  revalidatePath(path); // without it, a second save within a moment can land on the old screen
   redirect(`${path}?saved=${saved}${hash ? `#${hash}` : ""}`);
 }
 
@@ -93,14 +96,87 @@ export async function updateTrip(form: FormData) {
 export async function setTripCompleted(form: FormData) {
   const completed = checked(form, "completed");
   await act(pageOf("trips", form, "tripId"), completed ? "tripCompleted" : "tripPlanned", async () => {
-    await db
-      .update(trips)
-      .set(
-        completed
-          ? { status: "completed", boardStage: sql`coalesce(${trips.boardStage}, 'completed')` } // keeps a later stage
-          : { status: "planned" },
-      )
-      .where(eq(trips.id, id(form, "tripId")));
+    const tripId = id(form, "tripId");
+    await db.transaction(async (tx) => {
+      const [trip] = await tx
+        .update(trips)
+        .set(
+          completed
+            ? { status: "completed", boardStage: sql`coalesce(${trips.boardStage}, 'completed')` } // keeps a later stage
+            : { status: "planned" },
+        )
+        .where(eq(trips.id, tripId))
+        .returning({ id: trips.id });
+      if (trip && completed) await makeChecklist(tx, tripId);
+    });
+  });
+}
+
+// ---- Board and checklists ----
+
+/** Makes a trip's checklist once. The workflow row records that, so removed items never come back. */
+async function makeChecklist(tx: Pick<typeof db, "insert">, tripId: string) {
+  const [first] = await tx.insert(tripWorkflow).values({ tripId }).onConflictDoNothing().returning();
+  if (first) await tx.insert(checklistItems).values(DEFAULT_ITEMS.map((item, i) => ({ ...item, tripId, position: i + 1 })));
+}
+
+const oneOf = <T extends string>(form: FormData, name: string, allowed: readonly T[]): T => {
+  const v = allowed.find((a) => a === form.get(name));
+  if (!v) throw new InvalidInput(name);
+  return v;
+};
+const checklistOf = (form: FormData) => (isId(form.get("tripId")) ? `${pageOf("trips", form, "tripId")}/checklist` : "/board");
+/** The item named in the form, only if it's on the trip in the form. */
+const itemOf = (form: FormData) => and(eq(checklistItems.id, id(form, "itemId")), eq(checklistItems.tripId, id(form, "tripId")));
+
+/** Puts a card where the owner says and ticks nothing. An empty stage hands it back to the checklist. */
+export async function moveCard(form: FormData) {
+  await act("/board", "cardMoved", async () => {
+    const tripId = id(form, "tripId");
+    const manualStage = form.get("stage") ? oneOf(form, "stage", boardStage.enumValues) : null;
+    if ((await db.$count(trips, and(eq(trips.id, tripId), eq(trips.status, "completed")))) === 0) throw new InvalidInput("tripId");
+    await db.transaction(async (tx) => {
+      await makeChecklist(tx, tripId); // for a trip completed before checklists existed
+      await tx.update(tripWorkflow).set({ manualStage }).where(eq(tripWorkflow.tripId, tripId));
+    });
+  });
+}
+
+export async function setItemState(form: FormData) {
+  await act(checklistOf(form), "itemSaved", async () => {
+    await db.update(checklistItems).set({ state: oneOf(form, "state", itemState.enumValues) }).where(itemOf(form));
+    return `${checklistOf(form)}#item-${id(form, "itemId")}`;
+  });
+}
+
+/** Saves whichever of the two boxes the form had: edits have no link. */
+export async function saveItemDetails(form: FormData) {
+  await act(checklistOf(form), "itemSaved", async () => {
+    const details = {
+      ...(form.has("fileLocation") && { fileLocation: text(form, "fileLocation", { max: 500 }) }),
+      ...(form.has("postUrl") && { postUrl: httpsUrl(form, "postUrl") }),
+    };
+    assertNoHomeTerms(Object.values(details).join("\n"), "homeText");
+    if (Object.keys(details).length) await db.update(checklistItems).set(details).where(itemOf(form));
+    return `${checklistOf(form)}#item-${id(form, "itemId")}`;
+  });
+}
+
+export async function addItem(form: FormData) {
+  await act(checklistOf(form), "itemAdded", async () => {
+    const tripId = id(form, "tripId");
+    const kind = oneOf(form, "kind", itemKind.enumValues);
+    const itemLabel = text(form, "label", { required: true });
+    assertNoHomeTerms(itemLabel, "homeText");
+    if ((await db.$count(tripWorkflow, eq(tripWorkflow.tripId, tripId))) === 0) throw new InvalidInput("tripId");
+    const [last] = await db.select({ position: max(checklistItems.position) }).from(checklistItems).where(eq(checklistItems.tripId, tripId));
+    await db.insert(checklistItems).values({ tripId, kind, label: itemLabel, code: `own-${crypto.randomUUID()}`, position: (last.position ?? 0) + 1 });
+  });
+}
+
+export async function removeItem(form: FormData) {
+  await act(checklistOf(form), "itemRemoved", async () => {
+    await db.delete(checklistItems).where(itemOf(form));
   });
 }
 

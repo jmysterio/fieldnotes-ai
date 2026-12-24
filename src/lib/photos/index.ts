@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { photoCameraMeta, photoCorrections, photos } from "@/lib/db/schema";
 import { assertNoHomeTerms, HomeDataError } from "@/lib/home-guard";
@@ -89,6 +89,16 @@ const photosWhere = (which: SQL) =>
       asc(photos.createdAt),
       asc(photos.id),
     );
+
+/** Each trip's first favorite, or its first photo, by trip id. Empty while the photo folder can't be reached. */
+export async function tripCovers(): Promise<Map<string, string>> {
+  if (!(await storageReady())) return new Map();
+  const rows = await db
+    .selectDistinctOn([photos.tripId], { tripId: photos.tripId, id: photos.id })
+    .from(photos)
+    .orderBy(photos.tripId, desc(photos.favorite), asc(photos.createdAt), asc(photos.id));
+  return new Map(rows.map((r) => [r.tripId, r.id]));
+}
 
 export const tripPhotos = (tripId: string) => photosWhere(eq(photos.tripId, tripId));
 export const stopPhotos = (stopIds: string[]) => photosWhere(inArray(photos.stopId, stopIds));
