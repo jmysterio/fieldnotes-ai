@@ -2,13 +2,14 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** Phase 2 (timeline), on `feature/phase-2-timeline`, once Phase 1's checks are green.
+**Next step:** Phase 3 (content board and checklists), on `feature/phase-3-board`.
 
 | Phase | State |
 |---|---|
 | 0. Foundation, privacy, trip fields | Done. Merged into `main` ([PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32), [PR 33](https://github.com/jmysterio/fieldnotes-ai/pull/33)), not deployed |
-| 1. Photos | Built and tested on dev. Pull request into `release/2026-12-23b` |
-| 2. Timeline (next) · 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
+| 1. Photos | Built and tested on dev. [PR 34](https://github.com/jmysterio/fieldnotes-ai/pull/34) into `release/2026-12-23b`, waiting for the owner |
+| 2. Timeline | Built and tested on dev, on top of Phase 1. Its pull request comes after PR 34 |
+| 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
@@ -30,7 +31,15 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 **Migration:** `0005_photos.sql` is applied to `fieldbook_dev` and the test database only. It only adds tables.
 
+## Phase 2
+**Done:** a timeline page for each trip (story, stops in order, notes, research, sources, photos by corrected time, "Between stops"), favorites, favorite as cover picture, and each visit's photos on the destination page.
+
+**Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, and browser tests at desktop and 393 px, on Windows with made-up photos. Not checked: a real iPhone.
+
+**Migration:** `0006_photo_favorite.sql` adds one column, off by default. Dev and test databases only.
+
 ## Known issues and risks
+- Text typed in Trip details is lost if another button on the trip page is pressed before "Save trip". It was like this before the master plan. Not fixed.
 - Photos aren't in "Download my data" yet. That's Phase 5.
 - The nightly backup covers the photo records, not the picture files. The owner's originals are the backup.
 - With no `HOME_REDACTION_TERMS` set, the guard still checks private place names but knows no home words. The owner sets it, words separated by semicolons, in the live folder too.

@@ -20,9 +20,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .from(tripStops)
     .innerJoin(destinations, eq(destinations.id, tripStops.destinationId))
     .orderBy(asc(tripStops.position));
-  // each trip's earliest-added photo, unless the photo folder is unplugged
+  // each trip's first favorite, or its first photo, unless the photo folder is unplugged
   const covers = (await storageReady())
-    ? await db.selectDistinctOn([photos.tripId], { tripId: photos.tripId, id: photos.id }).from(photos).orderBy(photos.tripId, asc(photos.createdAt), asc(photos.id))
+    ? await db.selectDistinctOn([photos.tripId], { tripId: photos.tripId, id: photos.id }).from(photos).orderBy(photos.tripId, desc(photos.favorite), asc(photos.createdAt), asc(photos.id))
     : [];
   const stopNames = (tripId: string) => stops.filter((s) => s.tripId === tripId).map((s) => s.name);
 

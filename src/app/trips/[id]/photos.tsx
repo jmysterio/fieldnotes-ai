@@ -1,4 +1,5 @@
 import { deletePhotos, labelPhotos, setPhotoClock } from "@/app/actions";
+import { PhotoLink } from "@/app/photo";
 import { button, h2, input, label } from "@/app/ui";
 import { limitBytes, storageReady, tripPhotos, usedBytes } from "@/lib/photos";
 import { AddPhotos, TickAll } from "./photo-controls";
@@ -37,14 +38,7 @@ export async function TripPhotos({ tripId, stops }: { tripId: string; stops: { i
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {list.map((p) => (
               <li key={p.id} className="flex min-w-0 flex-col border border-rule bg-white">
-                {ready ? (
-                  <a href={`/api/photos/${p.id}/display`} target="_blank" rel="noopener" aria-label={`Open ${p.name}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- already small, and next/image can't send the login cookie */}
-                    <img src={`/api/photos/${p.id}/thumb`} alt="" loading="lazy" className="aspect-square w-full object-cover" />
-                  </a>
-                ) : (
-                  <span className="flex aspect-square items-center justify-center p-3 text-center text-sm text-muted">Photo unavailable</span>
-                )}
+                <PhotoLink photo={p} ready={ready} />
                 <label className="flex min-h-11 items-start gap-2 p-2 text-sm">
                   <input type="checkbox" name="photo" value={p.id} className="mt-0.5 size-4 shrink-0 accent-band" />
                   <span className="min-w-0">

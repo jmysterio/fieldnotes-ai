@@ -2,6 +2,15 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Timeline (master plan Phase 2)
+
+**Assumed (change if wrong):**
+- The timeline is its own read-only page. The trip page stays the place to plan and edit.
+- Photos with no stop sit in one "Between stops" group after the stops. Placing them between two stops would be a guess.
+- No visit time is shown for a stop, only each photo's own time, or "Time unknown".
+- `favorite` is a column on `photos`. A trip's first favorite is its cover picture.
+- Browser tests run one at a time, because they share one database. In parallel, one test's new trip broke another test's "newest trip" on GitHub.
+
 ## 2026-12-23: Photos (master plan Phase 1)
 
 **Decided (owner):** no GPS, no raw EXIF, small copies only, in a folder they picked on the laptop.

@@ -8,4 +8,6 @@ Okufre, the solution architect (Agent Hub `agents/solution-architect.md`), adds 
 | Home guard | none | docs/requirements/features/home-guard.feature | Ready to build | 2026-12-23 |
 | Add photos to a trip | none | docs/requirements/features/photo-upload.feature | Ready to build | 2026-12-23 |
 | Sort a trip's photos | none | docs/requirements/features/photo-sorting.feature | Ready to build | 2026-12-23 |
+| Read a trip back as a timeline | none | docs/requirements/features/trip-timeline.feature | Ready to build | 2026-12-23 |
+| Favorite photos and a place's visits | none | docs/requirements/features/photo-favorites-and-visits.feature | Ready to build | 2026-12-23 |
 | Photo location data | none | docs/requirements/features/photo-location-data.feature | Backlog | 2026-12-23 |

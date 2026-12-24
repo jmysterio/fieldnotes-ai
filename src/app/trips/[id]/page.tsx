@@ -70,6 +70,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           ) : (
             <p className="text-sm text-muted">No route link yet. Add one in Trip details.</p>
           )}
+          <Link href={`/trips/${trip.id}/timeline`} className={`${button} self-start`}>View timeline</Link>
           <form action={setTripCompleted}>
             <input type="hidden" name="tripId" value={trip.id} />
             {trip.status === "planned" && <input type="hidden" name="completed" value="on" />}

@@ -6,7 +6,7 @@ Trips, images and stories worth keeping. A private trip, photo and story journal
 - Where we are: [docs/learning/STATUS.md](docs/learning/STATUS.md)
 - How it fits together: [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
-Built so far: owner login, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export (bottom of the Trips page; a readable JSON file, private places and route links left out), photos per trip (small copies, no location data), trip status and ride reports, research per destination, a guard that refuses home words, and a database backup. Next target: April 1, 2027 (see STATUS).
+Built so far: owner login, trips with ordered stops, a route link and a shot list per stop, destinations with sources and a private flag, a "Download my data" export (bottom of the Trips page; a readable JSON file, private places and route links left out), photos per trip (small copies, no location data), a timeline of each trip, trip status and ride reports, research per destination, a guard that refuses home words, and a database backup. Next target: April 1, 2027 (see STATUS).
 
 ## Phone access (Tailscale)
 

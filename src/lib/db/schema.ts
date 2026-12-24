@@ -84,6 +84,8 @@ export const photos = pgTable("photos", {
   // Of the display copy, already turned upright.
   width: integer("width").notNull(),
   height: integer("height").notNull(),
+  // The owner's pick. A trip's first favorite is its cover picture.
+  favorite: boolean("favorite").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("photos_trip_id_idx").on(t.tripId), index("photos_stop_id_idx").on(t.stopId)]);
 
