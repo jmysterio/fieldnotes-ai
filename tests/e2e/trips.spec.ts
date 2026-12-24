@@ -38,6 +38,22 @@ test("plan a trip: save destinations, add them as ordered stops, reorder", async
   await page.getByRole("button", { name: "Save trip" }).click();
   await expect(page.getByRole("link", { name: "Open route" })).toHaveAttribute("href", "https://maps.app.goo.gl/e2eExample");
 
+  // a refused save keeps what was typed; once the link is fixed, all of it saves
+  await page.getByLabel("Ride report").fill(`Cold start ${run}`);
+  await page.getByLabel("Google Maps route link (optional)").fill("https://www.google.com/maps/dir/zzhometown/Falls");
+  await page.getByRole("button", { name: "Save trip" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("nothing was saved");
+  await expect(page.getByLabel("Ride report")).toHaveValue(`Cold start ${run}`);
+  await expect(page.getByRole("link", { name: "Open route" })).toHaveAttribute("href", "https://maps.app.goo.gl/e2eExample");
+  await page.getByLabel("Google Maps route link (optional)").fill("https://maps.app.goo.gl/e2eExample");
+  await page.getByRole("button", { name: "Save trip" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Trip saved/);
+  await page.reload();
+  await expect(page.getByLabel("Ride report")).toHaveValue(`Cold start ${run}`);
+
+  await page.getByRole("button", { name: "Mark completed" }).click();
+  await expect(page.getByRole("button", { name: "Mark planned" })).toBeVisible();
+
   for (const [i, name] of [`Falls ${run}`, `Ledges ${run}`].entries()) {
     await page.getByLabel("Add a stop").selectOption({ label: `${name} (Peninsula)` });
     await page.getByRole("button", { name: "Add stop" }).click();

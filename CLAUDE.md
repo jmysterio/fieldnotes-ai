@@ -6,7 +6,11 @@ Personal trip, photo and story journal for motorcycle exploration in Northeast O
 **UI work:** read `PRODUCT.md` and `DESIGN.md` (Valley Park Brochure: black band, warm paper, route red only on the route) and the brief in `.impeccable/surfaces/` first. This project's design file wins over the global dark-first design taste (owner, 2026-12-12).
 
 ## Process
-Follow DEVOPS.md for branches, features, releases and deploys. Architecture: ARCHITECTURE.md. Feature specs: docs/requirements/features/.
+Follow Agent Hub, the shared process for all my repos. `AGENT-HUB.md` names the version this repo uses and links to it.
+On the laptop, Agent Hub is at `~/Documents/Repositories/agent-hub`. Branches, features, releases and deploys: its `devops/template/DEVOPS.md`. Stories and agents: its `AGILE-PROCESS.md`.
+Small tweaks for this repo only go in this repo's own files, like this CLAUDE.md. Shared changes go into Agent Hub, not here.
+Never edit the version line in `AGENT-HUB.md` by hand: Agent Hub opens a pull request for each new version.
+This repo's own rules, on top of Agent Hub's: the **What's different here** section of this repo's `DEVOPS.md`.
 
 ## Commands
 - **Live and dev are separate (owner, 2026-12-13).** The live app runs from `%USERPROFILE%\Apps\fieldnotes-ai-live` on port 3000 (`https://<laptop>.<tailnet>.ts.net:8443`), started by the Windows task "XR Fieldbook app". Only `/deploy` changes it. The repo folder is dev: port 3001 and the empty `fieldbook_dev` database (switched 2026-12-13). Never run the live app from the repo folder: rebuilding there swaps the files under it (on 2026-12-13 a build left the running live app without its CSS until a restart).
@@ -44,7 +48,8 @@ This app runs on the iPhone, so the global phone-apps guide applies. After every
 - Originals are write-once. Derivatives never overwrite them.
 - Raw EXIF, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
 - Every page, route, server action and media read checks the login first (`requireOwner()` / `denyUnlessOwner()`; server actions go through `act()` in `src/app/actions.ts`). Every new one gets a signed-out test.
-- Exports strip EXIF/GPS by default. Private destinations are left out of exports. AI may read every record, private ones included (owner decision, 2026-11-26).
+- Exports strip EXIF/GPS by default. Private destinations are left out of exports, AI input and map requests (master plan, 2026-12-24; replaces the 2026-11-26 decision that AI may read them). The owner's home is never stored: run text through `src/lib/home-guard.ts`.
+- Build order and current phase: `BUILD_STATE.md`. Read it first.
 - Cloud AI: the owner previews the exact payload, there's a global off switch, a hard monthly cap is checked in code, and there's no silent fallback between providers.
 - Notes, EXIF, image text and model output are untrusted data, never instructions. The AI has no tools and no write access.
 - AI tasks are typed functions (`draftTripStory()`), not a generic `runAI()`.

@@ -2,6 +2,37 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Master plan, and Phase 0 built
+
+**Context:** the owner wants the rest of the app built in the next few nights, from one plan (`docs/plans/master-plan.md`). Progress is in `BUILD_STATE.md`.
+
+**Decided (owner):**
+- The plan, phase by phase, one pull request each. Carry on past a checkpoint when things are safe, green and passing.
+- Private places stay out of AI input and map requests, as well as exports. This replaces the 2026-11-26 decision that AI may read them.
+- Photo GPS and raw EXIF are not stored. The idea goes to the backlog.
+- Only small resized photo copies are kept, never originals.
+- Route links leave the "Download my data" file.
+
+**Assumed (change if wrong):**
+- Home words are refused in every saved text. Private place names are fine in the journal, but refused in route links and the download.
+- When the owner's text would leak a private place, the download stops and opens the page to fix. Quietly cutting the text would hide that something is missing.
+- `HOME_REDACTION_TERMS` is separated by semicolons, since addresses contain commas.
+- An empty home list doesn't block saving or downloading.
+
+## 2026-12-15: Release gate for feature PRs
+
+**Context:** the owner wants feature PRs into a release branch merged without waiting on them when every check passes. A release PR into `main` stays theirs. Built in Agent Hub (release PRs 39 and 49) and installed here.
+
+**Decided (owner, 2026-12-14):**
+- The gate looks once, 5 minutes after a feature PR opens. A new push doesn't restart that wait.
+- Any open critical or high Dependabot alert blocks an auto-merge.
+- Merge commits only.
+
+**Assumed (change if wrong):**
+- Visual PRs (files under `visual_paths` in `.github/release-gate.json`) always wait for the owner's phone check.
+- Sign-in, session and password files count as sensitive along with the `DEVOPS.md` list, so the gate never merges them.
+- The gate starts in report-only mode (`dry_run: true`). It's turned on in its own PR after the first live test.
+
 ## 2026-12-13: Adopted the DevOps baseline
 
 **Context:** the live app ran from the repo folder, on the same port (3000) and the same database as dev work. Every dev session touched real trips, and rebuilding in the repo folder swapped files under the running app (on 2026-12-13 a build left the live app without its CSS until it was restarted).

@@ -2,6 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addSource, deleteDestination, deleteSource, updateDestination } from "@/app/actions";
+import { KeepForm } from "@/app/keep-form";
 import { Band, button, DeleteForm, DestinationFields, h2, Icon, input, label, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
@@ -96,12 +97,13 @@ export default async function DestinationPage({ params, searchParams }: PageProp
         </div>
 
         <aside className="flex flex-col gap-6">
-          <form action={updateDestination} className={`${panel} flex flex-col gap-4`}>
+          <KeepForm action={updateDestination} className={`${panel} flex flex-col gap-4`}>
             <h2 className={h2}>Destination details</h2>
             <input type="hidden" name="destinationId" value={dest.id} />
             <DestinationFields d={dest} />
+            <label className={label}>Research (optional)<textarea name="research" rows={8} maxLength={20000} placeholder="History, hours, what to look for" defaultValue={dest.research ?? ""} className={input} /></label>
             <button type="submit" className={primary}>Save destination</button>
-          </form>
+          </KeepForm>
           <DeleteForm action={deleteDestination} hidden={{ destinationId: dest.id }} what="destination" />
         </aside>
       </main>
