@@ -44,6 +44,8 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 900 }], ["pho
     const star = page.getByRole("button", { name: "Favorite coffee.jpg" });
     await star.click();
     await expect(star).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Added to favorites")).toBeVisible();
+    await expect(star).toBeInViewport(); // back on the same photo, not at the top
     await page.reload();
     await expect(star).toHaveAttribute("aria-pressed", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
