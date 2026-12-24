@@ -8,6 +8,7 @@ import { calculatedStage, editsFinished, HINTS, progress, stageName } from "@/li
 import { formatDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { checklistItems, trips, tripWorkflow } from "@/lib/db/schema";
+import { pieceOf } from "@/lib/drafts/pieces";
 import { isId } from "@/lib/form";
 import { Share } from "./share";
 
@@ -97,6 +98,7 @@ function ItemList({ list }: { list: Item[] }) {
               )}
             </div>
           </div>
+          {pieceOf(item.code) && <Link href={`/trips/${item.tripId}/drafts/${item.code}`} className={`${link} inline-flex min-h-11 items-center self-start text-sm font-semibold`}>Write it</Link>}
           {item.postUrl && (
             <p className="flex flex-wrap items-center gap-3">
               <SourceLink url={item.postUrl} />

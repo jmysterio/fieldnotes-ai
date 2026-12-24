@@ -81,6 +81,7 @@ describe("GET /api/export", () => {
         ],
         movedTo: null,
         checklist: [],
+        drafts: [],
       },
     ]);
     expect(data.destinations).toEqual([

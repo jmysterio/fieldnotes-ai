@@ -12,4 +12,6 @@ Okufre, the solution architect (Agent Hub `agents/solution-architect.md`), adds 
 | Favorite photos and a place's visits | none | docs/requirements/features/photo-favorites-and-visits.feature | Ready to build | 2026-12-23 |
 | A checklist for each completed trip | none | docs/requirements/features/trip-checklists.feature | Ready to build | 2026-12-23 |
 | A board of completed trips | none | docs/requirements/features/content-board.feature | Ready to build | 2026-12-23 |
+| Drafts for a trip's posts, with no paid AI | none | docs/requirements/features/post-drafts.feature | Ready to build | 2026-12-23 |
+| Ask a paid AI for drafts, off until the owner sets it up | none | docs/requirements/features/paid-ai-drafts.feature | Ready to build | 2026-12-23 |
 | Photo location data | none | docs/requirements/features/photo-location-data.feature | Backlog | 2026-12-23 |

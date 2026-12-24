@@ -1,4 +1,5 @@
-import { boolean, date, doublePrecision, index, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import type { Review } from "@/lib/drafts/answer";
 
 // The cookie holds a random token; only its SHA-256 is stored, so a DB leak can't be replayed as a login.
 export const sessions = pgTable("sessions", {
@@ -135,6 +136,47 @@ export const checklistItems = pgTable("checklist_items", {
   postUrl: text("post_url").notNull().default(""),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (t) => [unique("checklist_items_trip_code").on(t.tripId, t.code)]);
+
+export const draftSource = pgEnum("draft_source", ["mock", "manual_paste", "api"]);
+
+// What an AI wrote, never changed afterwards. Asking again adds new rows.
+export const aiDrafts = pgTable("ai_drafts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tripId: uuid("trip_id").notNull().references(() => trips.id, { onDelete: "cascade" }),
+  pieceCode: text("piece_code").notNull(),
+  optionIndex: integer("option_index").notNull(),
+  source: draftSource("source").notNull(),
+  // Empty for a pasted answer: the app can't know which AI wrote it.
+  provider: text("provider"),
+  model: text("model"),
+  // Exactly what the AI was given.
+  inputSnapshot: text("input_snapshot").notNull(),
+  inputHash: text("input_hash").notNull(),
+  originalText: text("original_text").notNull(),
+  // The AI's own list of claims, and this app's warnings. Help for checking, not proof.
+  review: jsonb("review").$type<Review>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("ai_drafts_trip_id_idx").on(t.tripId)]);
+
+// The owner's version, kept apart so the AI's stays as it was.
+export const aiDraftEdits = pgTable("ai_draft_edits", {
+  draftId: uuid("draft_id").primaryKey().references(() => aiDrafts.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+// One row per paid call, written before the call with its worst possible price, then corrected.
+export const aiUsage = pgTable("ai_usage", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  // Money already spent still counts after its trip is deleted.
+  tripId: uuid("trip_id").references(() => trips.id, { onDelete: "set null" }),
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
+  // Millionths of a dollar.
+  costMicros: integer("cost_micros").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // App-wide switches, one row each. A missing row means the safe default (AI off).
 export const settings = pgTable("settings", {

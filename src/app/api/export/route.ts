@@ -1,8 +1,8 @@
-import { asc, desc, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { denyUnlessOwner, seeOther } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { checklistItems, destinations, shots, sourceReferences, trips, tripStops, tripWorkflow } from "@/lib/db/schema";
+import { aiDraftEdits, aiDrafts, checklistItems, destinations, shots, sourceReferences, trips, tripStops, tripWorkflow } from "@/lib/db/schema";
 import { assertNoHomeData, HomeDataError } from "@/lib/home-guard";
 
 /** Every piece of text inside a value, one per line. Scanning the JSON itself would trip over its keys and \n codes. */
@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
       stops: await tx.select().from(tripStops).orderBy(asc(tripStops.position)),
       shots: await tx.select().from(shots).orderBy(asc(shots.createdAt)),
       items: await tx.select().from(checklistItems).orderBy(asc(checklistItems.position)),
+      drafts: await tx.select({ draft: aiDrafts, edited: aiDraftEdits.text }).from(aiDrafts).leftJoin(aiDraftEdits, eq(aiDraftEdits.draftId, aiDrafts.id)).orderBy(asc(aiDrafts.createdAt), asc(aiDrafts.optionIndex)),
       workflow: await tx.select().from(tripWorkflow),
       places: await tx.select().from(destinations).orderBy(asc(destinations.name)),
       sources: await tx.select().from(sourceReferences).orderBy(desc(sourceReferences.checkedOn)),
@@ -55,6 +56,9 @@ export async function GET(req: NextRequest) {
       checklist: rows.items
         .filter((i) => i.tripId === t.id)
         .map((i) => ({ kind: i.kind, item: i.label, state: i.state, fileLocation: i.fileLocation, postUrl: i.postUrl })),
+      drafts: rows.drafts
+        .filter((d) => d.draft.tripId === t.id)
+        .map(({ draft: d, edited }) => ({ post: d.pieceCode, option: d.optionIndex, source: d.source, model: d.model, createdAt: d.createdAt, original: d.originalText, edited })),
     })),
     destinations: rows.places
       .filter((d) => !d.isPrivate)
@@ -78,9 +82,13 @@ export async function GET(req: NextRequest) {
     for (const t of body.trips) {
       page = `/trips/${t.id}`;
       // the "Private place" label is ours, not the owner's text
-      await assertNoHomeData(textIn({ ...t, checklist: [], stops: t.stops.filter((s) => "placeId" in s) }), "export", privateNames);
+      await assertNoHomeData(textIn({ ...t, checklist: [], drafts: [], stops: t.stops.filter((s) => "placeId" in s) }), "export", privateNames);
       page = `/trips/${t.id}/checklist`;
       await assertNoHomeData(textIn(t.checklist), "export", privateNames);
+      for (const d of t.drafts) {
+        page = `/trips/${t.id}/drafts/${d.post}`;
+        await assertNoHomeData(`${d.original}\n${d.edited ?? ""}`, "export", privateNames);
+      }
     }
     for (const d of body.destinations) {
       page = `/destinations/${d.id}`;
