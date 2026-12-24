@@ -18,7 +18,7 @@ export type RouteMap = {
 
 /** A name alone could be anywhere in the world, so it needs a town or coordinates. */
 const spot = (p: Place) =>
-  p.latitude !== null && p.longitude !== null ? `${p.latitude},${p.longitude}` : p.town?.trim() ? `${p.name}, ${p.town}` : null;
+  p.latitude !== null && p.longitude !== null ? `${p.latitude},${p.longitude}` : p.town?.trim() ? `${p.name}, ${p.town}`.replaceAll("|", " ") : null; // "|" is what separates stops
 
 /**
  * The address of the embedded map. It starts from MAP_PROXY_START, a public place the owner picked, never home.

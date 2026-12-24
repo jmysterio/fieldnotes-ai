@@ -35,10 +35,10 @@ beforeEach(async () => {
 afterAll(() => sql.end());
 
 it("starts at the public starting point and ends at the last public stop, in order", async () => {
-  const { url, stops } = await routeMap(await trip([FALLS, GARAGE, BRIDGE, { name: "Diner", town: "Akron" }, GARAGE]), env);
+  const { url, stops } = await routeMap(await trip([FALLS, GARAGE, BRIDGE, { name: "Ice|Cream", town: "Akron" }, { name: "Diner", town: "Akron" }, GARAGE]), env);
   expect(url).toMatch(/^https:\/\/www\.google\.com\/maps\/embed\/v1\/directions\?/);
-  expect(query(url)).toEqual({ key: "fake-key", origin: "Fakeville Visitor Center", waypoints: "Falls & Co, Peninsula|41.2,-81.58", destination: "Diner, Akron", mode: "driving" });
-  expect(stops).toEqual(["Falls & Co", "Bridge", "Diner"]);
+  expect(query(url)).toEqual({ key: "fake-key", origin: "Fakeville Visitor Center", waypoints: "Falls & Co, Peninsula|41.2,-81.58|Ice Cream, Akron", destination: "Diner, Akron", mode: "driving" });
+  expect(stops).toEqual(["Falls & Co", "Bridge", "Ice|Cream", "Diner"]);
   for (const secret of ["Garageword", "Hiddenville", "41.111", "81.222"]) expect(url).not.toContain(secret);
 });
 
