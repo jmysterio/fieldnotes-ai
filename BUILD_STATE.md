@@ -2,13 +2,13 @@
 
 Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, build only the next unfinished phase, and update it before stopping. `docs/learning/STATUS.md` keeps the older history.
 
-**Next step:** Phase 1 (photos), on `feature/phase-1-photos`, once Phase 0's checks are green.
+**Next step:** Phase 2 (timeline), on `feature/phase-2-timeline`, once Phase 1's checks are green.
 
 | Phase | State |
 |---|---|
-| 0. Foundation, privacy, trip fields | Built and tested on dev. [PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32) into `release/2026-12-15`, waiting for the owner to merge |
-| 1. Photos | Next |
-| 2. Timeline · 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
+| 0. Foundation, privacy, trip fields | Done. Merged into `release/2026-12-23` ([PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32)); [PR 33](https://github.com/jmysterio/fieldnotes-ai/pull/33) takes it to `main` |
+| 1. Photos | Built and tested on dev. Pull request into `release/2026-12-23` |
+| 2. Timeline (next) · 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
 ## Owner's answers (2026-12-24). These win over the plan
@@ -23,7 +23,16 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 **Migration:** `0004_trip_fields_settings.sql` is applied to `fieldbook_dev` and the test database only. It only adds things. Live gets it through `/deploy`, after the owner merges the release.
 
+## Phase 1
+**Done:** upload (JPEG and PNG, 25 MB and 100 megapixels at most), two small copies with no metadata, photo grid in the order taken, stop labels, clock fix, delete, a cover picture on the Trips page, storage use and limit, clear messages when the folder is unplugged, and `npm run photos:check` for after a crash.
+
+**Tests run on 2026-12-23:** type check, lint, build, unit and integration tests, and browser tests at desktop and 393 px, all on Windows with made-up photos. Not checked: a real iPhone, real camera files, a real external drive.
+
+**Migration:** `0005_photos.sql` is applied to `fieldbook_dev` and the test database only. It only adds tables.
+
 ## Known issues and risks
+- Photos aren't in "Download my data" yet. That's Phase 5.
+- The nightly backup covers the photo records, not the picture files. The owner's originals are the backup.
 - With no `HOME_REDACTION_TERMS` set, the guard still checks private place names but knows no home words. The owner sets it, words separated by semicolons, in the live folder too.
 - The guard matches whole words. A private place with an everyday name ("Home", "Falls") stops every route link and download that uses the word. Give it a more specific name.
 - It can't see inside a shortened map link, or spot coordinates.
@@ -31,7 +40,8 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 ## Where the plan and the repo differ
 - "Validate ownership on every record": there is one owner and no owner column (ADR-0003). It means signed in, plus the child belongs to the parent named in the request.
-- Ignoring `*.png` would hide the saved screenshot-test pictures. Phase 1 ignores photos without catching `tests/`.
+- Ignoring `*.png` would hide the saved screenshot-test pictures, so `.gitignore` makes an exception for them.
+- The plan's `processing_status` and path columns were left out: `docs/decisions.md` says why.
 - Phase 6 is partly built: nightly backups and a restore drill exist.
 - Phase 3 needs the calculated stage and the hand-picked one stored apart. `board_stage` is only the starting value.
 - Agent Hub wants a story merged to `main` before it's built. The owner's plan and answers above are the go-ahead for these phases, so each phase's stories travel in its own pull request.

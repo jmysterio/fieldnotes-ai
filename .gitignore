@@ -19,3 +19,10 @@ next-env.d.ts
 
 /playwright-report
 /test-results
+
+# Photos never go in the repo. The saved screenshot-test pictures are the only exception.
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[hH][eE][iI][cC]
+!tests/e2e/*-snapshots/*.png

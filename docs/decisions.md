@@ -2,6 +2,19 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Photos (master plan Phase 1)
+
+**Decided (owner):** no GPS, no raw EXIF, small copies only, in a folder they picked on the laptop.
+
+**Assumed (change if wrong):**
+- `sharp` 0.35.5 (Apache-2.0, on the plan's approved list, already installed through Next) makes the copies. It's now listed directly, at the same version. No EXIF package: `src/lib/photos/exif.ts` reads three tags and never looks at the GPS block.
+- A photo's record is written last, once both copies are in place, so the plan's `processing_status`, `display_path` and `thumb_path` columns aren't needed. File names come from the photo's id.
+- The same file can't be added twice, on any trip. The page says it was skipped.
+- Capture time is the camera's own clock with no time zone, because most cameras don't record one.
+- A file name with a home word in it is saved as "photo".
+- Photos and trips with photos can't be deleted while the photo folder is unplugged, so no copies are left behind.
+- 20 GB limit, changed with `PHOTO_LIMIT_GB`.
+
 ## 2026-12-23: Master plan, and Phase 0 built
 
 **Context:** the owner wants the rest of the app built in the next few nights, from one plan (`docs/plans/master-plan.md`). Progress is in `BUILD_STATE.md`.

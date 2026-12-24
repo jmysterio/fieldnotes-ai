@@ -1,13 +1,14 @@
 "use server";
 // Server actions: each export is reachable by any POST, not only our forms,
 // so every one goes through act(), which checks the login before touching the database.
-import { and, asc, desc, eq, gt, lt, max, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lt, max, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { destinations, photoCorrections, photos, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { checked, day, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
 import { assertNoHomeData, assertNoHomeTerms, HomeDataError } from "@/lib/home-guard";
+import { deleteCopies, photoDir, StorageUnavailable } from "@/lib/photos/files";
 
 /** `saved` names the confirmation the next page shows (see SAVED in ui.tsx). */
 async function act(back: string, saved: string, work: () => Promise<string | void>) {
@@ -19,6 +20,7 @@ async function act(back: string, saved: string, work: () => Promise<string | voi
     // shortcut: a plain form loses what was typed here; the form's own required/maxLength catch most mistakes first. Use KeepForm where retyping would hurt.
     if (e instanceof InvalidInput) redirect(`${back}?error=${e.field}`);
     if (e instanceof HomeDataError) redirect(`${back}?error=${e.context}`);
+    if (e instanceof StorageUnavailable) redirect(`${back}?error=storage`);
     throw e;
   }
   const [path, hash] = (to ?? back).split("#"); // a #stop-… lands the phone back on that stop, not the top
@@ -106,7 +108,10 @@ export async function deleteTrip(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "tripDeleted", async () => {
     const tripId = id(form, "tripId");
     confirmed(form);
-    await db.delete(trips).where(eq(trips.id, tripId)); // its stops go with it (cascade)
+    const mine = (await db.select({ id: photos.id }).from(photos).where(eq(photos.tripId, tripId))).map((p) => p.id);
+    const dir = mine.length ? await photoDir() : null; // checked first, so no copies get left on an unplugged drive
+    await db.delete(trips).where(eq(trips.id, tripId)); // its stops and photo records go with it (cascade)
+    if (dir) await deleteCopies(dir, mine);
     return "/";
   });
 }
@@ -184,6 +189,55 @@ export async function removeShot(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "shotRemoved", async () => {
     await db.delete(shots).where(eq(shots.id, id(form, "shotId")));
     return stopOf(form);
+  });
+}
+
+// ---- Photos ---- (uploads go through /api/trips/[id]/photos)
+
+/** The ticked photos, only if every one belongs to the trip in the form. */
+async function tickedPhotos(form: FormData) {
+  const tripId = id(form, "tripId");
+  const ids = [...new Set(form.getAll("photo"))];
+  if (ids.length === 0 || !ids.every(isId)) throw new InvalidInput("photo");
+  if ((await db.$count(photos, and(eq(photos.tripId, tripId), inArray(photos.id, ids)))) !== ids.length) throw new InvalidInput("photo");
+  return { tripId, ids };
+}
+
+const photosOf = (form: FormData) => `${pageOf("trips", form, "tripId")}#photos`;
+
+/** An empty stop means "Between stops". */
+export async function labelPhotos(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), "photosLabeled", async () => {
+    const { tripId, ids } = await tickedPhotos(form);
+    const stopId = form.get("stopId") ? id(form, "stopId") : null;
+    if (stopId && (await db.$count(tripStops, and(eq(tripStops.id, stopId), eq(tripStops.tripId, tripId)))) === 0) throw new InvalidInput("stopId");
+    await db.update(photos).set({ stopId }).where(inArray(photos.id, ids));
+    return photosOf(form);
+  });
+}
+
+/** Sets the clock fix rather than adding to it, so a double tap can't apply it twice. */
+export async function setPhotoClock(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), "photosClock", async () => {
+    const { ids } = await tickedPhotos(form);
+    const minutes = number(form, "minutes", -5_256_000, 5_256_000); // ten years, for a camera that was never set
+    if (minutes === null || !Number.isInteger(minutes)) throw new InvalidInput("minutes");
+    await db
+      .insert(photoCorrections)
+      .values(ids.map((photoId) => ({ photoId, timeOffsetMinutes: minutes })))
+      .onConflictDoUpdate({ target: photoCorrections.photoId, set: { timeOffsetMinutes: minutes } });
+    return photosOf(form);
+  });
+}
+
+export async function deletePhotos(form: FormData) {
+  await act(pageOf("trips", form, "tripId"), "photosDeleted", async () => {
+    const { ids } = await tickedPhotos(form);
+    confirmed(form);
+    const dir = await photoDir();
+    await db.delete(photos).where(inArray(photos.id, ids)); // first, so a listed photo always has its files
+    await deleteCopies(dir, ids);
+    return photosOf(form);
   });
 }
 

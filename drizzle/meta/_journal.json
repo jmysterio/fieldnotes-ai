@@ -36,6 +36,13 @@
       "when": 1798076737725,
       "tag": "0004_trip_fields_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798077842902,
+      "tag": "0005_photos",
+      "breakpoints": true
     }
   ]
 }

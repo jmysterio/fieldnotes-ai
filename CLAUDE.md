@@ -17,6 +17,7 @@ Follow DEVOPS.md for branches, features, releases and deploys. Architecture: ARC
 - `npm run lint`, `npm run typecheck`
 - `npm run db:generate` after changing `src/lib/db/schema.ts`, then `npm run db:migrate` and `npm run db:migrate:test`
 - `npm run db:backup`: one database backup. `npm run db:restore-drill`: a backup, then a restore into the test database with row counts compared, then the test tables are emptied.
+- `npm run photos:check`: compares the photo folder with the database after a crash or a restore. It only reports; `-- --fix` deletes the app's own old leftovers.
 - `npm run owner:password`: the owner sets the login password. Claude never sets or reads it.
 - Next.js 16 differs from older versions. Check `node_modules/next/dist/docs/` before using an API (see AGENTS.md).
 
@@ -39,10 +40,10 @@ This app runs on the iPhone, so the global phone-apps guide applies. After every
 - **humanizer** for story-draft tone (M5). **hallmark / impeccable** for UI look (M3+).
 
 ## Data and privacy rules (critical)
-- Real media and the DB live in `%USERPROFILE%\XRFieldbookData\`, **never in the repo or `public/`**. Tests use sanitized fixtures only. Don't open the owner's real photos.
+- Photo copies live in the folder named by `PHOTO_DATA_DIR`, outside the repo, **never in the repo or `public/`**. The code refuses a folder inside the app. Tests use sanitized fixtures only. Don't open the owner's real photos.
 - Backups: `npm run db:backup` dumps the database to `Documents\Input Data\XRFieldbook\backups\` and keeps the newest 14. The Windows task "XR Fieldbook nightly backup" runs it at 3 a.m. (README has run, check and restore steps). Input Data is never pulled into the repo.
-- Originals are write-once. Derivatives never overwrite them.
-- Raw EXIF, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
+- Originals are never kept (owner, 2026-12-24): an upload becomes two small JPEGs with no metadata, and the upload is deleted.
+- GPS and raw EXIF are never stored, only capture time, make and model (owner, 2026-12-24). Camera facts, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
 - Every page, route, server action and media read checks the login first (`requireOwner()` / `denyUnlessOwner()`; server actions go through `act()` in `src/app/actions.ts`). Every new one gets a signed-out test.
 - Exports strip EXIF/GPS by default. Private destinations are left out of exports, AI input and map requests (master plan, 2026-12-24; replaces the 2026-11-26 decision that AI may read them). The owner's home is never stored: run text through `src/lib/home-guard.ts`.
 - Build order and current phase: `BUILD_STATE.md`. Read it first.
