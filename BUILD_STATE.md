@@ -6,7 +6,7 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 
 | Phase | State |
 |---|---|
-| 0. Foundation, privacy, trip fields | Built and tested on dev. Committed on `feature/phase-0-foundation`, not pushed yet |
+| 0. Foundation, privacy, trip fields | Built and tested on dev. [PR 32](https://github.com/jmysterio/fieldnotes-ai/pull/32) into `release/2026-12-15`, waiting for the owner to merge |
 | 1. Photos | Next |
 | 2. Timeline · 3. Board · 4. AI drafts · 5. Exports · 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
@@ -27,7 +27,7 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 - With no `HOME_REDACTION_TERMS` set, the guard still checks private place names but knows no home words. The owner sets it, words separated by semicolons, in the live folder too.
 - The guard matches whole words. A private place with an everyday name ("Home", "Falls") stops every route link and download that uses the word. Give it a more specific name.
 - It can't see inside a shortened map link, or spot coordinates.
-- `.env.example` still needs a `HOME_REDACTION_TERMS=` line. Claude's file rules block `.env.*`, so the owner adds it.
+- `.env.example` still needs `HOME_REDACTION_TERMS=` and `PHOTO_DATA_DIR=` lines. Claude's file rules block `.env.*`, so the owner adds them. Real values go in `.env`, in the dev folder and later the live folder.
 
 ## Where the plan and the repo differ
 - "Validate ownership on every record": there is one owner and no owner column (ADR-0003). It means signed in, plus the child belongs to the parent named in the request.
