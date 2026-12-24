@@ -1,7 +1,8 @@
 import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addShot, addStop, deleteTrip, moveStop, removeShot, removeStop, setShotDone, updateTrip } from "@/app/actions";
+import { addShot, addStop, deleteTrip, moveStop, removeShot, removeStop, setShotDone, setTripCompleted, updateTrip } from "@/app/actions";
+import { KeepForm } from "@/app/keep-form";
 import { Band, button, DeleteForm, h2, Icon, input, label, link, Notes, panel, primary, PrivateTag, SourceLink } from "@/app/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
@@ -52,6 +53,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
       <Band title={trip.title} current="trips">
         <span>{formatDay(trip.tripDate, "No date yet")}</span>
         <span>{stops.length} {stops.length === 1 ? "stop" : "stops"}</span>
+        <span>{trip.status === "completed" ? "Completed" : "Planned"}</span>
       </Band>
       <main className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-8 sm:px-10 lg:grid-cols-[240px_1fr_360px] lg:grid-rows-[auto_1fr] lg:items-start">
         <section aria-labelledby="route" className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-1">
@@ -67,6 +69,13 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
           ) : (
             <p className="text-sm text-muted">No route link yet. Add one in Trip details.</p>
           )}
+          <form action={setTripCompleted}>
+            <input type="hidden" name="tripId" value={trip.id} />
+            {trip.status === "planned" && <input type="hidden" name="completed" value="on" />}
+            <button type="submit" className={button}>
+              {trip.status === "planned" ? <><Icon name="check" className="size-4" /> Mark completed</> : "Mark planned"}
+            </button>
+          </form>
 
           {stops.length === 0 ? (
             <p className="text-muted">No stops yet. Add the first one below.</p>
@@ -170,7 +179,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
               );
             })
           )}
-          <form action={updateTrip} className={`${panel} flex flex-col gap-4`}>
+          <KeepForm action={updateTrip} className={`${panel} flex flex-col gap-4`}>
             <h2 className={h2}>Trip details</h2>
             <input type="hidden" name="tripId" value={trip.id} />
             <label className={label}>Name<input name="title" required maxLength={200} defaultValue={trip.title} className={input} /></label>
@@ -180,11 +189,12 @@ export default async function TripPage({ params, searchParams }: PageProps<"/tri
                 Google Maps route link (optional)
                 <input name="routeUrl" type="url" inputMode="url" maxLength={2000} placeholder="https://maps.app.goo.gl/…" defaultValue={trip.routeUrl} aria-describedby="route-hint" className={input} />
               </label>
-              <p id="route-hint" className="text-sm text-muted">In Google Maps, plan the route, tap Share, copy the link, and paste it here.</p>
+              <p id="route-hint" className="text-sm text-muted">In Google Maps, plan the route, tap Share, copy the link, and paste it here. Start it somewhere public, not at home: the app can&apos;t see inside a short link.</p>
             </div>
             <label className={label}>Notes<textarea name="notes" rows={5} maxLength={5000} defaultValue={trip.notes} className={`${input} max-w-[70ch]`} /></label>
+            <label className={label}>Ride report<textarea name="rideReport" rows={10} maxLength={20000} placeholder="What happened, written after the ride" defaultValue={trip.rideReport ?? ""} className={`${input} max-w-[70ch]`} /></label>
             <button type="submit" className={`${primary} self-start`}>Save trip</button>
-          </form>
+          </KeepForm>
         </aside>
 
         <div className="lg:col-start-2 lg:row-start-2">

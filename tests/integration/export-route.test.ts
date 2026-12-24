@@ -30,15 +30,15 @@ describe("GET /api/export", () => {
   it("downloads trips, stops, shots, destinations and sources, and leaves private places out", async () => {
     const [trip] = await db
       .insert(trips)
-      .values({ title: "Valley loop", tripDate: "2026-11-28", routeUrl: "https://maps.app.goo.gl/example", notes: "Bring rain gear" })
+      .values({ title: "Valley loop", tripDate: "2026-11-28", routeUrl: "https://maps.app.goo.gl/example", notes: "Bring rain gear", status: "completed", rideReport: "Wet, worth it" })
       .returning();
     const [falls] = await db
       .insert(destinations)
-      .values({ name: "Brandywine Falls", town: "Sagamore Hills", latitude: 41.27, longitude: -81.54 })
+      .values({ name: "Brandywine Falls", town: "Sagamore Hills", latitude: 41.27, longitude: -81.54, research: "65 feet tall" })
       .returning();
     const [hidden] = await db
       .insert(destinations)
-      .values({ name: "Friend's garage", town: "Hiddenville", latitude: 41.111, longitude: -81.222, isPrivate: true, notes: "Gate code 1234" })
+      .values({ name: "Friend's garage", town: "Hiddenville", latitude: 41.111, longitude: -81.222, isPrivate: true, notes: "Gate code 1234", research: "Alarm on the left" })
       .returning();
     await db.insert(sourceReferences).values([
       { destinationId: falls.id, url: "https://www.nps.gov/example", checkedOn: "2026-11-20" },
@@ -62,7 +62,7 @@ describe("GET /api/export", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
 
     const text = await res.text();
-    for (const secret of ["Friend's garage", "Hiddenville", "41.111", "-81.222", "Gate code", "private.example", "garage door", hidden.id]) {
+    for (const secret of ["Friend's garage", "Hiddenville", "41.111", "-81.222", "Gate code", "private.example", "garage door", "Alarm on", "maps.app.goo.gl", "routeLink", hidden.id]) {
       expect(text).not.toContain(secret);
     }
     const data = JSON.parse(text);
@@ -72,8 +72,9 @@ describe("GET /api/export", () => {
         id: trip.id,
         title: "Valley loop",
         date: "2026-11-28",
-        routeLink: "https://maps.app.goo.gl/example",
+        status: "completed",
         notes: "Bring rain gear",
+        rideReport: "Wet, worth it",
         stops: [
           { place: "Brandywine Falls", placeId: falls.id, shots: [{ shot: "Falls from the deck", done: true }] },
           { place: "Private place" },
@@ -88,9 +89,31 @@ describe("GET /api/export", () => {
         latitude: 41.27,
         longitude: -81.54,
         notes: "",
+        research: "65 feet tall",
         sources: [{ url: "https://www.nps.gov/example", note: "", checkedOn: "2026-11-20" }],
       },
     ]);
     expect(Object.keys(data)).not.toContain("sessions");
+  });
+
+  it("downloads nothing when the owner's own text names a private place, and points at the page to fix", async () => {
+    await db.insert(destinations).values({ name: "Friend's garage", isPrivate: true });
+    const [trip] = await db.insert(trips).values({ title: "Loop", rideReport: "Fuel, then\nFRIEND'S\ngarage for coffee" }).returning();
+    const token = await createSession();
+    const blocked = await exportData(request(token));
+    expect(blocked.status).toBe(303);
+    expect(blocked.headers.get("location")).toBe(`/trips/${trip.id}?error=exportBlocked`);
+    expect(await blocked.text()).toBe("");
+
+    await db.update(trips).set({ rideReport: null });
+    const [falls] = await db.insert(destinations).values({ name: "Falls", research: "Near zzhometown" }).returning();
+    expect((await exportData(request(token))).headers.get("location")).toBe(`/destinations/${falls.id}?error=exportBlocked`);
+  });
+
+  it("a private place called Private place doesn't trip over the app's own label", async () => {
+    const [hidden] = await db.insert(destinations).values({ name: "Private place", isPrivate: true }).returning();
+    const [trip] = await db.insert(trips).values({ title: "Loop" }).returning();
+    await db.insert(tripStops).values({ tripId: trip.id, destinationId: hidden.id, position: 1 });
+    expect((await exportData(request(await createSession()))).status).toBe(200);
   });
 });

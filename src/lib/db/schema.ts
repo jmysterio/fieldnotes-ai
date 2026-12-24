@@ -1,4 +1,4 @@
-import { boolean, date, doublePrecision, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, doublePrecision, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // The cookie holds a random token; only its SHA-256 is stored, so a DB leak can't be replayed as a login.
 export const sessions = pgTable("sessions", {
@@ -7,6 +7,9 @@ export const sessions = pgTable("sessions", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
+export const tripStatus = pgEnum("trip_status", ["planned", "completed"]);
+export const boardStage = pgEnum("board_stage", ["completed", "editing", "ready", "posted"]);
+
 export const trips = pgTable("trips", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: text("title").notNull(),
@@ -14,6 +17,11 @@ export const trips = pgTable("trips", {
   notes: text("notes").notNull().default(""),
   // A link from Google Maps' Share button (or another route app); "" when there's none.
   routeUrl: text("route_url").notNull().default(""),
+  status: tripStatus("status").notNull().default("planned"),
+  // The first stage only, set when a trip is completed. The board phase keeps calculated and hand-picked stages apart.
+  boardStage: boardStage("board_stage"),
+  // What happened on the ride, written afterwards. Null until there is one.
+  rideReport: text("ride_report"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -23,9 +31,12 @@ export const destinations = pgTable("destinations", {
   town: text("town").notNull().default(""),
   latitude: doublePrecision("latitude"),
   longitude: doublePrecision("longitude"),
-  // Private places (home, friends' houses) never go into exports or AI input.
+  // Private places (a friend's house, say) never go into exports, AI input or map requests.
+  // The owner's home is never stored at all, not even as a private place (see home-guard.ts).
   isPrivate: boolean("is_private").notNull().default(false),
   notes: text("notes").notNull().default(""),
+  // What the owner gathered about the place before riding. Null until there is some.
+  research: text("research"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -54,4 +65,10 @@ export const sourceReferences = pgTable("source_references", {
   note: text("note").notNull().default(""),
   checkedOn: date("checked_on").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// App-wide switches, one row each. A missing row means the safe default (AI off).
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
 });

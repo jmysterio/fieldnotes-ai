@@ -22,6 +22,6 @@ export default defineConfig({
     command: `npm run start -- -p ${PORT}`, // needs `npm run build` first
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: false,
-    env: { DATABASE_URL: process.env.TEST_DATABASE_URL!, OWNER_PASSWORD_HASH: E2E_HASH },
+    env: { DATABASE_URL: process.env.TEST_DATABASE_URL!, OWNER_PASSWORD_HASH: E2E_HASH, HOME_REDACTION_TERMS: "zzhometown" },
   },
 });
