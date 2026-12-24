@@ -27,7 +27,7 @@ type From = { source: "mock" | "manual_paste" | "api"; provider?: string; model?
 async function saveDrafts(tripId: string, piece: Piece, prompt: Prompt, answer: string, from: From) {
   const options = readAnswer(answer, piece, prompt.sources);
   if (!options) throw new InvalidInput("answer");
-  await assertNoHomeData(options.map((o) => o.text).join("\n"), "draftText");
+  await assertNoHomeData(options.flatMap((o) => [o.text, ...o.review.claims.flatMap((c) => [c.text, ...c.sources])]).join("\n"), "draftText");
   await db.insert(aiDrafts).values(
     options.map((o, i) => ({ ...from, tripId, pieceCode: piece.code, optionIndex: i + 1, inputSnapshot: prompt.full, inputHash: prompt.hash, originalText: o.text, review: o.review })),
   );

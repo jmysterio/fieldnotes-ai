@@ -140,6 +140,9 @@ describe("copy and paste", () => {
     const old = (await prompt(id)).hash;
     expect(await paste(id, "Sorry, no.")).toContain("error=answer");
     expect(await paste(id, goodAnswer("Back to zzhometown"))).toContain("error=draftText");
+    const claims = (text: string, source: string) => goodAnswer("Fine", { claims: [{ text, kind: "check", sources: [source] }] });
+    expect(await paste(id, claims("Rode from zzhometown", "ride-report"))).toContain("error=draftText");
+    expect(await paste(id, claims("Rode", "zzhometown"))).toContain("error=draftText");
     await db.update(trips).set({ rideReport: "The bridge was open." }).where(eq(trips.id, id));
     expect(await paste(id, goodAnswer(), old)).toContain("error=promptChanged");
     expect(await db.$count(aiDrafts)).toBe(0);

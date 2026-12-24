@@ -10,7 +10,7 @@ Where the master plan (`docs/plans/master-plan.md`) stands. Read this first, bui
 | 1. Photos | Built and tested on dev. [PR 34](https://github.com/jmysterio/fieldnotes-ai/pull/34) into `release/2026-12-23b`, waiting for the owner |
 | 2. Timeline | Built and tested on dev. [PR 35](https://github.com/jmysterio/fieldnotes-ai/pull/35), after PR 34 |
 | 3. Board | Built and tested on dev. [PR 36](https://github.com/jmysterio/fieldnotes-ai/pull/36), after PR 35 |
-| 4. AI drafts | Built and tested on dev, on top of Phase 3. Its pull request comes after PR 36 |
+| 4. AI drafts | Built and tested on dev, on top of Phase 3. Its pull request goes after PR 36 |
 | 5. Exports · 6. Backups · 7. Route map | Not started |
 | 8. Later ideas | Not part of this build |
 
