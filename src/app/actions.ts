@@ -1,12 +1,13 @@
 "use server";
 // Server actions: each export is reachable by any POST, not only our forms,
 // so every one goes through act(), which checks the login before touching the database.
-import { and, asc, desc, eq, gt, lt, max } from "drizzle-orm";
+import { and, asc, desc, eq, gt, lt, max, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 import { checked, day, httpUrl, id, InvalidInput, isId, number, text } from "@/lib/form";
+import { assertNoHomeData, assertNoHomeTerms, HomeDataError } from "@/lib/home-guard";
 
 /** `saved` names the confirmation the next page shows (see SAVED in ui.tsx). */
 async function act(back: string, saved: string, work: () => Promise<string | void>) {
@@ -15,8 +16,9 @@ async function act(back: string, saved: string, work: () => Promise<string | voi
   try {
     to = await work();
   } catch (e) {
-    // shortcut: the redirect drops what was typed; the form's own required/maxLength catch most mistakes first. Upgrade to useActionState if retyping gets annoying.
+    // shortcut: a plain form loses what was typed here; the form's own required/maxLength catch most mistakes first. Use KeepForm where retyping would hurt.
     if (e instanceof InvalidInput) redirect(`${back}?error=${e.field}`);
+    if (e instanceof HomeDataError) redirect(`${back}?error=${e.context}`);
     throw e;
   }
   const [path, hash] = (to ?? back).split("#"); // a #stop-… lands the phone back on that stop, not the top
@@ -35,25 +37,34 @@ const stopOf = (form: FormData) => {
   return `${pageOf("trips", form, "tripId")}${isId(stopId) ? `#stop-${stopId}` : ""}`;
 };
 
-const tripFields = (form: FormData) => ({
-  title: text(form, "title", { required: true }),
-  tripDate: day(form, "tripDate"),
-  notes: text(form, "notes", { max: 5000 }),
-  routeUrl: text(form, "routeUrl", { max: 2000 }) && httpUrl(form, "routeUrl"), // optional, but only http(s) when set
-});
+async function tripFields(form: FormData) {
+  const fields = {
+    title: text(form, "title", { required: true }),
+    tripDate: day(form, "tripDate"),
+    notes: text(form, "notes", { max: 5000 }),
+    rideReport: text(form, "rideReport", { max: 20000 }) || null,
+    routeUrl: text(form, "routeUrl", { max: 2000 }) && httpUrl(form, "routeUrl"), // optional, but only http(s) when set
+  };
+  await assertNoHomeData(fields.routeUrl, "homeRoute");
+  assertNoHomeTerms([fields.title, fields.notes, fields.rideReport ?? ""].join("\n"), "homeText");
+  return fields;
+}
 
 const destinationFields = (form: FormData) => {
   const latitude = number(form, "latitude", -90, 90);
   const longitude = number(form, "longitude", -180, 180);
   if ((latitude === null) !== (longitude === null)) throw new InvalidInput("longitude");
-  return {
+  const fields = {
     name: text(form, "name", { required: true }),
     town: text(form, "town"),
     latitude,
     longitude,
     isPrivate: checked(form, "isPrivate"),
     notes: text(form, "notes", { max: 5000 }),
+    research: text(form, "research", { max: 20000 }) || null,
   };
+  assertNoHomeTerms([fields.name, fields.town, fields.notes, fields.research ?? ""].join("\n"), "homeText");
+  return fields;
 };
 
 const confirmed = (form: FormData) => {
@@ -64,14 +75,30 @@ const confirmed = (form: FormData) => {
 
 export async function createTrip(form: FormData) {
   await act("/", "tripCreated", async () => {
-    const [trip] = await db.insert(trips).values(tripFields(form)).returning({ id: trips.id });
+    const [trip] = await db.insert(trips).values(await tripFields(form)).returning({ id: trips.id });
     return `/trips/${trip.id}`;
   });
 }
 
 export async function updateTrip(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "tripSaved", async () => {
-    await db.update(trips).set(tripFields(form)).where(eq(trips.id, id(form, "tripId")));
+    const tripId = id(form, "tripId");
+    await db.update(trips).set(await tripFields(form)).where(eq(trips.id, tripId));
+  });
+}
+
+/** Sets the status the button showed rather than flipping it, so a double tap can't undo itself. */
+export async function setTripCompleted(form: FormData) {
+  const completed = checked(form, "completed");
+  await act(pageOf("trips", form, "tripId"), completed ? "tripCompleted" : "tripPlanned", async () => {
+    await db
+      .update(trips)
+      .set(
+        completed
+          ? { status: "completed", boardStage: sql`coalesce(${trips.boardStage}, 'completed')` } // keeps a later stage
+          : { status: "planned" },
+      )
+      .where(eq(trips.id, id(form, "tripId")));
   });
 }
 
@@ -133,6 +160,7 @@ export async function removeStop(form: FormData) {
 export async function addShot(form: FormData) {
   await act(pageOf("trips", form, "tripId"), "shotAdded", async () => {
     const values = { stopId: id(form, "stopId"), text: text(form, "shot", { required: true }) };
+    assertNoHomeTerms(values.text, "homeText");
     const [stop] = await db
       .select({ id: tripStops.id })
       .from(tripStops)
@@ -195,6 +223,7 @@ export async function addSource(form: FormData) {
       note: text(form, "note", { max: 1000 }),
       checkedOn: day(form, "checkedOn", { required: true })!,
     };
+    assertNoHomeTerms(`${values.url}\n${values.note}`, "homeText");
     const [dest] = await db.select({ id: destinations.id }).from(destinations).where(eq(destinations.id, destinationId));
     if (!dest) throw new InvalidInput("destinationId");
     await db.insert(sourceReferences).values(values);

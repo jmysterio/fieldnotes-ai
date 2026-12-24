@@ -1,0 +1,9 @@
+# Stories
+
+Okufre, the solution architect (Agent Hub `agents/solution-architect.md`), adds a row for each story. Status column: Ready to build or Backlog, nothing else. Everything else comes from GitHub: a merged build pull request is Done. Stories for a phase of the master plan are added when that phase starts.
+
+| Story | Epic | File | Status | Updated |
+|---|---|---|---|---|
+| Trip status, ride reports and research | none | docs/requirements/features/trip-status-and-reports.feature | Ready to build | 2026-12-23 |
+| Home guard | none | docs/requirements/features/home-guard.feature | Ready to build | 2026-12-23 |
+| Photo location data | none | docs/requirements/features/photo-location-data.feature | Backlog | 2026-12-23 |

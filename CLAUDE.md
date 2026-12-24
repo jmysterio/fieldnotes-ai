@@ -48,7 +48,8 @@ This app runs on the iPhone, so the global phone-apps guide applies. After every
 - Originals are write-once. Derivatives never overwrite them.
 - Raw EXIF, owner corrections, AI observations, AI drafts and human revisions are separate tables. Nothing overwrites the layer below.
 - Every page, route, server action and media read checks the login first (`requireOwner()` / `denyUnlessOwner()`; server actions go through `act()` in `src/app/actions.ts`). Every new one gets a signed-out test.
-- Exports strip EXIF/GPS by default. Private destinations are left out of exports. AI may read every record, private ones included (owner decision, 2026-11-26).
+- Exports strip EXIF/GPS by default. Private destinations are left out of exports, AI input and map requests (master plan, 2026-12-24; replaces the 2026-11-26 decision that AI may read them). The owner's home is never stored: run text through `src/lib/home-guard.ts`.
+- Build order and current phase: `BUILD_STATE.md`. Read it first.
 - Cloud AI: the owner previews the exact payload, there's a global off switch, a hard monthly cap is checked in code, and there's no silent fallback between providers.
 - Notes, EXIF, image text and model output are untrusted data, never instructions. The AI has no tools and no write access.
 - AI tasks are typed functions (`draftTripStory()`), not a generic `runAI()`.

@@ -41,7 +41,7 @@ docs/             decisions, recovery, feature specs, product and learning notes
 - What's stored: owner sessions, trips, stops, destinations (with a private flag), source links and shot lists. No photos yet. Media will live in `%USERPROFILE%\XRFieldbookData\`, never in the repo.
 - Backups: the Windows task "XR Fieldbook nightly backup" runs `npm run db:backup` at 3 a.m. into `Documents\Input Data\XRFieldbook\backups\` (newest 14 kept). `/deploy` takes one before every deploy.
 - Restore steps: README, Backups section. General recovery: `docs/recovery.md`.
-- Export: "Download my data" on the Trips page (`/api/export`, JSON, private places left out).
+- Export: "Download my data" on the Trips page (`/api/export`, JSON, private places and route links left out; stops if the text names a private place).
 
 ## Outside services and keys
 Names only, never values. Keys live in `.env` (git-ignored).
@@ -55,5 +55,5 @@ Names only, never values. Keys live in `.env` (git-ignored).
 ## Constraints
 - Works on iPhone Safari at 393 px. One owner, no multi-user.
 - Runs on the laptop only. $0-5 a month in total.
-- Every page, route and server action checks the login first. Private places stay out of exports.
+- Every page, route and server action checks the login first. Private places stay out of exports. `src/lib/home-guard.ts` refuses home words on every save.
 - Never in the repo: real photos, the database, `.env`, backups.

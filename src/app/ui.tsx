@@ -79,6 +79,11 @@ const MESSAGES: Record<string, string> = {
   tripDate: "Pick a real date, or leave it empty.",
   notes: "Notes can be up to 5,000 characters.",
   routeUrl: "Paste the full route link, starting with https:// (up to 2,000 characters), or leave it empty.",
+  rideReport: "A ride report can be up to 20,000 characters.",
+  research: "Research can be up to 20,000 characters.",
+  homeRoute: "That route link names a private place or something on your home list, so nothing was saved. Start the route somewhere public, then share it again.",
+  homeText: "Something in that form is on your home list, so nothing was saved. Take it out and save again.",
+  exportBlocked: "The download stopped here. Something on this page names a private place or is on your home list. Take it out, then download again.",
   confirm: "Tick the box to confirm the delete.",
   destinationId: "Pick a destination from the list.",
   tripId: "That trip wasn't found. Go back and try again.",
@@ -99,6 +104,8 @@ const MESSAGES: Record<string, string> = {
 const SAVED: Record<string, string> = {
   tripCreated: "Trip created",
   tripSaved: "Trip saved",
+  tripCompleted: "Marked completed",
+  tripPlanned: "Marked planned",
   tripDeleted: "Trip deleted",
   stopAdded: "Stop added",
   stopMoved: "Stop moved",
@@ -159,7 +166,7 @@ export function DestinationFields({ d = {} }: { d?: Values }) {
       <label className={label}>Notes (optional)<textarea name="notes" rows={3} maxLength={5000} defaultValue={d.notes} className={input} /></label>
       <label className="flex items-start gap-2.5 text-sm">
         <input type="checkbox" name="isPrivate" defaultChecked={d.isPrivate} className="mt-0.5 size-4 accent-band" />
-        <span>Private place (like home). Left out of anything you export to post. AI can still use it.</span>
+        <span>Private place (like a friend&apos;s house). Left out of downloads, AI and maps. Don&apos;t save your own home here.</span>
       </label>
     </>
   );

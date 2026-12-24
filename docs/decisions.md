@@ -2,6 +2,23 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-23: Master plan, and Phase 0 built
+
+**Context:** the owner wants the rest of the app built in the next few nights, from one plan (`docs/plans/master-plan.md`). Progress is in `BUILD_STATE.md`.
+
+**Decided (owner):**
+- The plan, phase by phase, one pull request each. Carry on past a checkpoint when things are safe, green and passing.
+- Private places stay out of AI input and map requests, as well as exports. This replaces the 2026-11-26 decision that AI may read them.
+- Photo GPS and raw EXIF are not stored. The idea goes to the backlog.
+- Only small resized photo copies are kept, never originals.
+- Route links leave the "Download my data" file.
+
+**Assumed (change if wrong):**
+- Home words are refused in every saved text. Private place names are fine in the journal, but refused in route links and the download.
+- When the owner's text would leak a private place, the download stops and opens the page to fix. Quietly cutting the text would hide that something is missing.
+- `HOME_REDACTION_TERMS` is separated by semicolons, since addresses contain commas.
+- An empty home list doesn't block saving or downloading.
+
 ## 2026-12-15: Release gate for feature PRs
 
 **Context:** the owner wants feature PRs into a release branch merged without waiting on them when every check passes. A release PR into `main` stays theirs. Built in Agent Hub (release PRs 39 and 49) and installed here.

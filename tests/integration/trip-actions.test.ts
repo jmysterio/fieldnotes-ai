@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/actions";
 import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db, sql } from "@/lib/db";
-import { destinations, sessions, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { destinations, sessions, settings, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
 
 // Server actions read the login cookie through next/headers; tests hand it whatever token they want.
 let token: string | undefined;
@@ -111,6 +111,83 @@ describe("trips", () => {
     await save("");
     expect(await saved()).toBe("");
   });
+
+  it("refuses a route link that names home or a private place, and says so without repeating it", async () => {
+    const tripId = await newTrip();
+    await redirectOf(actions.createDestination(form({ name: "Friend's garage", isPrivate: "on" })));
+    const save = (routeUrl: string) => redirectOf(actions.updateTrip(form({ tripId, title: "Loop", routeUrl })));
+    for (const place of ["12+Fakehome+Lane", "12%20FAKEHOME%2520lane", "Zzhometown,OH", "Friend%27s+Garage"]) {
+      expect(await save(`https://www.google.com/maps/dir/${place}/Falls`)).toBe(`/trips/${tripId}?error=homeRoute`);
+    }
+    const [trip] = await db.select().from(trips);
+    expect(trip).toMatchObject({ title: "Cuyahoga loop", routeUrl: "" }); // nothing else in the form was saved either
+    expect(await save("https://www.google.com/maps/dir/Peninsula/Falls")).toBe(`/trips/${tripId}?saved=tripSaved`);
+  });
+
+  it("saves a ride report and clears it, and refuses one that is too long", async () => {
+    const tripId = await newTrip();
+    const save = (rideReport: string) => redirectOf(actions.updateTrip(form({ tripId, title: "Loop", rideReport })));
+    const saved = async () => (await db.select().from(trips))[0].rideReport;
+    await save("Cold start.\nGreat light at the ledges.");
+    expect(await saved()).toBe("Cold start.\nGreat light at the ledges.");
+    expect(await save("x".repeat(20001))).toBe(`/trips/${tripId}?error=rideReport`);
+    await save("");
+    expect(await saved()).toBeNull();
+  });
+
+  it("marks a trip completed and planned again, keeping a later board stage", async () => {
+    const tripId = await newTrip();
+    const other = await newTrip("Untouched");
+    const mark = (completed?: string) => redirectOf(actions.setTripCompleted(form({ tripId, ...(completed && { completed }) })));
+    const state = async (tid = tripId) => {
+      const [t] = await db.select().from(trips).where(eq(trips.id, tid));
+      return [t.status, t.boardStage];
+    };
+    expect(await state()).toEqual(["planned", null]);
+    expect(await mark("on")).toBe(`/trips/${tripId}?saved=tripCompleted`);
+    expect(await state()).toEqual(["completed", "completed"]);
+    await db.update(trips).set({ boardStage: "editing" }).where(eq(trips.id, tripId));
+    await mark("on"); // a double tap
+    expect(await state()).toEqual(["completed", "editing"]);
+    expect(await mark()).toBe(`/trips/${tripId}?saved=tripPlanned`);
+    expect(await state()).toEqual(["planned", "editing"]);
+    expect(await state(other)).toEqual(["planned", null]);
+  });
+});
+
+describe("home words", () => {
+  beforeEach(signIn);
+
+  it("are never saved, whichever form they come from", async () => {
+    const [tripId, destinationId] = [await newTrip(), await newDestination()];
+    await redirectOf(actions.addStop(form({ tripId, destinationId })));
+    const [{ id: stopId }] = await stopsOf(tripId);
+    const home = "Left ZZHometown at 7";
+    const tries = [
+      () => actions.createTrip(form({ title: home })),
+      () => actions.updateTrip(form({ tripId, title: "Loop", notes: home })),
+      () => actions.updateTrip(form({ tripId, title: "Loop", rideReport: home })),
+      () => actions.addShot(form({ tripId, stopId, shot: home })),
+      () => actions.createDestination(form({ name: home })),
+      () => actions.updateDestination(form({ destinationId, name: "Falls", town: "Zzhometown" })),
+      () => actions.updateDestination(form({ destinationId, name: "Falls", research: home })),
+      () => actions.addSource(form({ destinationId, url: "https://example.com/zzhometown", checkedOn: "2026-11-26" })),
+      () => actions.addSource(form({ destinationId, url: "https://example.com/", note: home, checkedOn: "2026-11-26" })),
+    ];
+    for (const attempt of tries) expect(await redirectOf(attempt())).toMatch(/error=homeText$/);
+    const everything = JSON.stringify([await db.select().from(trips), await db.select().from(destinations), await db.select().from(shots), await db.select().from(sourceReferences)]);
+    expect(everything.toLowerCase()).not.toContain("zzhometown");
+  });
+
+  it("a private place's name is fine in the journal", async () => {
+    const tripId = await newTrip();
+    await redirectOf(actions.createDestination(form({ name: "Friend's garage", isPrivate: "on" })));
+    expect(await redirectOf(actions.updateTrip(form({ tripId, title: "Loop", notes: "Coffee at Friend's garage" })))).toBe(`/trips/${tripId}?saved=tripSaved`);
+  });
+});
+
+it("AI starts switched off", async () => {
+  expect(await db.select().from(settings)).toEqual([{ key: "ai_enabled", value: "false" }]);
 });
 
 describe("stops", () => {
@@ -209,11 +286,22 @@ describe("destinations and sources", () => {
 
   it("saves a private destination with coordinates", async () => {
     const to = await redirectOf(
-      actions.createDestination(form({ name: "Home", latitude: "41.4", longitude: "-81.6", isPrivate: "on" })),
+      actions.createDestination(form({ name: "Friend's house", latitude: "41.4", longitude: "-81.6", isPrivate: "on" })),
     );
     expect(to).toMatch(/^\/destinations\//);
     const [d] = await db.select().from(destinations);
-    expect(d).toMatchObject({ name: "Home", latitude: 41.4, longitude: -81.6, isPrivate: true });
+    expect(d).toMatchObject({ name: "Friend's house", latitude: 41.4, longitude: -81.6, isPrivate: true });
+  });
+
+  it("saves research on a destination and clears it", async () => {
+    const destinationId = await newDestination();
+    const save = (research: string) => redirectOf(actions.updateDestination(form({ destinationId, name: "Falls", research })));
+    const saved = async () => (await db.select().from(destinations))[0].research;
+    await save("Built in 1881");
+    expect(await saved()).toBe("Built in 1881");
+    expect(await save("x".repeat(20001))).toBe(`/destinations/${destinationId}?error=research`);
+    await save("");
+    expect(await saved()).toBeNull();
   });
 
   it("needs both coordinates or neither, in range", async () => {

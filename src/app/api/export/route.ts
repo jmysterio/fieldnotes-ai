@@ -1,12 +1,18 @@
 import { asc, desc, sql } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
-import { denyUnlessOwner } from "@/lib/auth";
+import { denyUnlessOwner, seeOther } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { destinations, shots, sourceReferences, trips, tripStops } from "@/lib/db/schema";
+import { assertNoHomeData, HomeDataError } from "@/lib/home-guard";
+
+/** Every piece of text inside a value, one per line. Scanning the JSON itself would trip over its keys and \n codes. */
+const textIn = (v: unknown): string =>
+  typeof v === "string" ? v : v && typeof v === "object" ? Object.values(v).map(textIn).join("\n") : "";
 
 /**
  * "Download my data": every trip, stop, shot, destination and source as one readable JSON file.
- * Private places are left out (name, town, coordinates, notes, sources, and their stops' shots). Sessions never go in.
+ * Private places are left out (name, town, coordinates, notes, sources, and their stops' shots). Route links and sessions never go in.
+ * If the owner's own text still names a private place, nothing downloads and the browser goes to the page that needs fixing.
  */
 export async function GET(req: NextRequest) {
   const denied = await denyUnlessOwner(req);
@@ -32,8 +38,9 @@ export async function GET(req: NextRequest) {
       id: t.id,
       title: t.title,
       date: t.tripDate,
-      routeLink: t.routeUrl,
+      status: t.status,
       notes: t.notes,
+      rideReport: t.rideReport,
       stops: rows.stops
         .filter((s) => s.tripId === t.id)
         .map((s) => {
@@ -52,11 +59,29 @@ export async function GET(req: NextRequest) {
         latitude: d.latitude,
         longitude: d.longitude,
         notes: d.notes,
+        research: d.research,
         sources: rows.sources
           .filter((src) => src.destinationId === d.id)
           .map((src) => ({ url: src.url, note: src.note, checkedOn: src.checkedOn })),
       })),
   };
+
+  const privateNames = rows.places.filter((d) => d.isPrivate).map((d) => d.name);
+  let page = "";
+  try {
+    for (const t of body.trips) {
+      page = `/trips/${t.id}`;
+      // the "Private place" label is ours, not the owner's text
+      await assertNoHomeData(textIn({ ...t, stops: t.stops.filter((s) => "placeId" in s) }), "export", privateNames);
+    }
+    for (const d of body.destinations) {
+      page = `/destinations/${d.id}`;
+      await assertNoHomeData(textIn(d), "export", privateNames);
+    }
+  } catch (e) {
+    if (e instanceof HomeDataError) return seeOther(`${page}?error=exportBlocked`);
+    throw e;
+  }
 
   const day = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD on the laptop's clock
   return new NextResponse(JSON.stringify(body, null, 2), {
