@@ -2,6 +2,14 @@
 
 All decisions made while working with Claude, newest first. This is the one decision log: `docs/adr/` keeps the first four ADRs as history, and new big decisions go here too (owner, 2026-12-13). Each entry separates what the owner decided from what Claude assumed.
 
+## 2026-12-30: The live app runs with no window
+
+**Changed on the laptop:** the "XR Fieldbook app" task was made again from Agent Hub's example (agent-hub PR 225). The old task opened a window, and closing it took the app down. The new one has no window, starts with Windows and restarts the app after a crash. Command: `ARCHITECTURE.md`.
+
+**Tested by the owner:** the phone loaded the app with every window closed, signed out, signed back in, and after a restart at the sign-in screen. The app also came back after a forced crash. Signing out needed `tailscale set --unattended=true`.
+
+**Replaces** two notes from 2026-12-13: the task being "on demand, no trigger", and the app running only when the owner starts it (STATUS C5).
+
 ## 2026-12-23: Route map (master plan Phase 7)
 
 **Assumed (change if wrong):**

@@ -9,6 +9,18 @@ What to do when something breaks. Claude follows these steps and asks before any
    This puts the live folder back on the last good version.
 3. Then fix forward with `/hotfix`. The next `/deploy` puts the live folder back on `main`.
 
+## The app shows 502 or won't load
+1. **Check the task.** `State` should say Running:
+   `Get-ScheduledTask -TaskName 'XR Fieldbook app' | Select-Object State`
+2. **Start it** if it isn't running, then load the page again:
+   `Start-ScheduledTask -TaskName 'XR Fieldbook app'`
+3. **Read the log** if the page still won't load. The last lines say why the app stopped:
+   `Get-Content "$env:USERPROFILE\Apps\fieldnotes-ai-live\.deploy\app.log" -Tail 50`
+4. If `http://127.0.0.1:3000/api/health` loads on the laptop but the phone can't reach the app, check Tailscale on both. If it fails only while you're signed out of Windows, run this in an administrator window:
+   `tailscale set --unattended=true`
+
+If the task is missing, or it opens a window, set it up again with the command in `ARCHITECTURE.md`.
+
 ## Deploy stopped before doing anything
 | Message | Meaning | Fix |
 |---|---|---|
