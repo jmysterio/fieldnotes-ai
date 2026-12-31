@@ -11,10 +11,11 @@ XR Fieldbook: a private trip, photo and story journal for one owner's motorcycle
 - Live app: `npm run start:tailnet` on 127.0.0.1:3000, run by the Windows task "XR Fieldbook app" (no window; starts with Windows, before anyone signs in; restarts the app about 10 seconds after a crash). Live URL: `https://<laptop>.<tailnet>.ts.net:8443`.
 - Dev (the repo folder): `npm run dev:lan` on port 3001 while building. Owner phone checks of a release branch: `npm run build && npm run start:check` (127.0.0.1:3001), opened at `https://<laptop>.<tailnet>.ts.net:10000`.
 - Tailscale serve entries: 8443 -> 127.0.0.1:3000 (live), 10000 -> 127.0.0.1:3001 (dev check). The 443 entry belongs to another app.
-- The app task has no window on purpose: closing the old task's window took the app down. To set it up again, run this in an administrator PowerShell window (it replaces the task if it exists). It's adapted from the example in Agent Hub's `devops/template/scripts/deploy.config.ps1`:
+- The app task has no window on purpose: closing the old task's window took the app down. To set it up again, run this in an administrator PowerShell window (it replaces the task if it exists). It matches the task on the laptop (checked 2026-12-31) and comes from the example in Agent Hub's `devops/template/scripts/deploy.config.ps1`:
   ```powershell
   $dir = Join-Path $env:USERPROFILE 'Apps\fieldnotes-ai-live'
-  $loop = "while (`$true) { New-Item -ItemType Directory -Force .deploy | Out-Null; cmd /c 'npm run start:tailnet >> .deploy\app.log 2>&1'; Start-Sleep 10 }"
+  New-Item -ItemType Directory -Force "$dir\.deploy" | Out-Null
+  $loop = "while (`$true) { cmd /c 'npm run start:tailnet >> .deploy\app.log 2>&1'; Start-Sleep 10 }"
   $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($loop))
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $dir -Argument "-NoProfile -EncodedCommand $code"
   $who = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U -RunLevel Limited
