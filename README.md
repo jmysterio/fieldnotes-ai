@@ -13,10 +13,10 @@ Built so far: owner login, trips with ordered stops, a route link and a shot lis
 The iPhone reaches the app over Tailscale at `https://<laptop>.<tailnet>.ts.net:8443`, on Wi-Fi or cell data. Only devices signed in to your tailnet can open it.
 
 - **One-time setup (done 2026-12-12):** `tailscale serve --bg --https=8443 http://127.0.0.1:3000`. Check it with `tailscale serve status`. The 443 entry belongs to another app; leave it alone.
-- **Run:** the live app runs from its own folder (`%USERPROFILE%\Apps\fieldnotes-ai-live`) and is updated only by `/deploy` (`scripts/deploy.ps1`, see DEVOPS.md). It listens on the laptop only (127.0.0.1:3000), so the home Wi-Fi can't reach it directly. Start it by hand with `Start-ScheduledTask -TaskName 'XR Fieldbook app'`.
+- **Run:** the live app runs from its own folder (`%USERPROFILE%\Apps\fieldnotes-ai-live`) and is updated only by `/deploy` (`scripts/deploy.ps1`, see DEVOPS.md). It listens on the laptop only (127.0.0.1:3000), so the home Wi-Fi can't reach it directly. It starts with Windows, with no window to close. Start it by hand with `Start-ScheduledTask -TaskName 'XR Fieldbook app'`.
 - **Checking a release branch on the phone:** `npm run build`, then `npm run start:check` in the repo folder, and open `https://<laptop>.<tailnet>.ts.net:10000`. One-time setup (done 2026-12-13): `tailscale serve --bg --https=10000 http://127.0.0.1:3001`.
 - **Fallback:** `npm run start:lan` serves the same build on the home Wi-Fi at `http://<laptop Wi-Fi IP>:3000`.
-- **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and the task "XR Fieldbook app" is running (`<live folder>\.deploy\app.log` has its output).
+- **Tell it's broken:** the page doesn't load on the phone. Check that Tailscale is connected on both devices, `tailscale serve status` still lists 8443, and the task "XR Fieldbook app" is running (`<live folder>\.deploy\app.log` has its output). Steps: `docs/recovery.md`.
 - **Roll back:** `powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1 -Rollback` for a bad deploy. To drop Tailscale: `tailscale serve --https=8443 off` (and `--https=10000 off`), then use `start:lan`.
 
 ## Route map
